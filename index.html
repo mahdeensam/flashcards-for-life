@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080d" id="themeColor">
+<meta name="description" content="Make flashcards for anything: words, questions, formulas and pictures. Organize them into concept groups and study on any device.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flashcards">
+<title>Flashcards for Life</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c6cff'/%3E%3Cstop offset='1' stop-color='%23ff6fae'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='13' y='21' width='28' height='28' rx='6'/%3E%3Cpath d='M21 13h20a8 8 0 0 1 8 8v20'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-screen="loading">
+
+<div class="aurora" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><div class="gridlines"></div></div>
+
+<!-- ============ LOADING ============ -->
+<div id="screen-loading" class="screen">
+  <div class="loader">
+    <div class="logo logo-xl pulse"><i data-ic="cards"></i></div>
+    <div class="loader-bar"><span></span></div>
+  </div>
+</div>
+
+<!-- ============ LANDING ============ -->
+<div id="screen-landing" class="screen">
+  <header class="lp-nav">
+    <div class="brand">
+      <div class="logo"><i data-ic="cards"></i></div>
+      <span class="title">Flashcards for Life</span>
+    </div>
+    <div class="lp-actions">
+      <button class="icon-btn" data-action="toggle-theme" data-theme-icon title="Toggle theme"></button>
+      <button class="btn btn-ghost" data-action="open-login">Log in</button>
+      <button class="btn btn-primary hide-xs" data-action="open-signup">Create account</button>
+    </div>
+  </header>
+
+  <main class="hero">
+    <div class="hero-copy">
+      <div class="pill reveal"><i data-ic="sparkle"></i> Your second brain, in flashcards</div>
+      <h1 class="reveal" style="--d:.08s">Remember anything.<br><span class="shine-text">For life.</span></h1>
+      <p class="lead reveal" style="--d:.16s">Make flashcards for words, questions, formulas and pictures. Sort them into concept groups, track what you know, and study on any device.</p>
+      <div class="cta reveal" style="--d:.24s">
+        <button class="btn btn-primary btn-lg" data-action="open-signup">Start for free <i data-ic="arrowRight"></i></button>
+        <button class="btn btn-glass btn-lg" data-action="open-login">I have an account</button>
+      </div>
+      <div class="trust reveal" style="--d:.32s">
+        <span><i data-ic="check"></i>Free to use</span>
+        <span><i data-ic="check"></i>Text and images</span>
+        <span><i data-ic="check"></i>Syncs everywhere</span>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal" style="--d:.2s">
+      <div class="demo-stack" id="demoStack">
+        <div class="demo-card dc3"></div>
+        <div class="demo-card dc2"></div>
+        <div class="demo-card dc1" id="demoCard">
+          <div class="demo-inner">
+            <div class="demo-face df-front">
+              <span class="demo-type" id="demoType">Word</span>
+              <div class="demo-word" id="demoFront">ephemeral</div>
+              <span class="demo-hint">Tap to reveal</span>
+            </div>
+            <div class="demo-face df-back">
+              <span class="demo-type">Answer</span>
+              <div class="demo-ans" id="demoBack">lasting a very short time</div>
+              <span class="gchip" id="demoGroup">Vocabulary</span>
+            </div>
+          </div>
+        </div>
+        <div class="float-chip fc-a"><span class="dot st-learned"></span>Learned</div>
+        <div class="float-chip fc-b"><i data-ic="layers"></i>Biology · 24 cards</div>
+        <div class="float-chip fc-c"><i data-ic="cloud"></i>Synced</div>
+      </div>
+    </div>
+  </main>
+
+  <section class="features">
+    <div class="sec-head reveal">
+      <div class="pill"><i data-ic="layers"></i> Features</div>
+      <h2>Everything you need to actually remember</h2>
+      <p class="muted">Simple enough for a quick vocab list, flexible enough for a whole degree.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat reveal"><div class="feat-ic"><i data-ic="image"></i></div><h3>Two sided, text or images</h3><p>Put a word, question, diagram or photo on either side. Paste screenshots straight in.</p></div>
+      <div class="feat reveal" style="--d:.06s"><div class="feat-ic"><i data-ic="layers"></i></div><h3>Concept groups</h3><p>Organize cards into categories like Biology, GRE words or Interview prep, and study one group at a time.</p></div>
+      <div class="feat reveal" style="--d:.12s"><div class="feat-ic"><i data-ic="chart"></i></div><h3>Track what you know</h3><p>Mark cards as Learning, Almost, Learned, Confused or Hard, then focus on the ones that need work.</p></div>
+      <div class="feat reveal"><div class="feat-ic"><i data-ic="calendar"></i></div><h3>Spaced repetition</h3><p>Cards come back right before you would forget them, on a series you choose like 3, 7 and 30 days, with email reminders.</p></div>
+      <div class="feat reveal" style="--d:.06s"><div class="feat-ic"><i data-ic="lock"></i></div><h3>Private by default</h3><p>Your cards and images are tied to your account. Nobody else can see them.</p></div>
+      <div class="feat reveal" style="--d:.12s"><div class="feat-ic"><i data-ic="cloud"></i></div><h3>Every device</h3><p>Add a card on your laptop, review it on your phone. Everything stays in sync.</p></div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <div class="sec-head reveal">
+      <div class="pill"><i data-ic="sparkle"></i> How it works</div>
+      <h2>Three steps. That is it.</h2>
+    </div>
+    <div class="step-grid">
+      <div class="step reveal"><span class="step-n">1</span><h3>Create your account</h3><p>Sign up with your email in a few seconds.</p></div>
+      <div class="step reveal" style="--d:.08s"><span class="step-n">2</span><h3>Add your cards</h3><p>Words, questions, pictures. Put them in concept groups.</p></div>
+      <div class="step reveal" style="--d:.16s"><span class="step-n">3</span><h3>Study and track</h3><p>Flip, tag, and watch your Learned count grow.</p></div>
+    </div>
+  </section>
+
+  <section class="final-cta reveal">
+    <h2>Start your first deck today</h2>
+    <p>It takes less than a minute to make your first card.</p>
+    <button class="btn btn-primary btn-lg" data-action="open-signup">Create free account <i data-ic="arrowRight"></i></button>
+  </section>
+
+  <footer class="lp-foot">
+    <div class="brand"><div class="logo logo-sm"><i data-ic="cards"></i></div><span>Flashcards for Life</span></div>
+    <span class="small"><a class="link" href="privacy.html">Privacy</a> · <a class="link" href="terms.html">Terms</a> · <span class="muted">Made for lifelong learners.</span></span>
+  </footer>
+</div>
+
+<!-- ============ AUTH ============ -->
+<div id="screen-auth" class="screen">
+  <div class="auth-wrap">
+    <div class="auth-top">
+      <button class="btn btn-ghost btn-sm" data-action="go-landing"><i data-ic="left"></i> Home</button>
+      <button class="icon-btn" data-action="toggle-theme" data-theme-icon title="Toggle theme"></button>
+    </div>
+    <div class="auth-card glass" id="authCard">
+      <div class="logo logo-lg"><i data-ic="cards"></i></div>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="muted" id="authSub">Log in to keep studying.</p>
+
+      <div class="auth-tabs" id="authTabs" data-active="login">
+        <span class="tab-ind"></span>
+        <button type="button" data-action="auth-mode" data-mode="login">Log in</button>
+        <button type="button" data-action="auth-mode" data-mode="signup">Create account</button>
+      </div>
+
+      <div class="notice" id="authNotice" hidden></div>
+
+      <form id="authForm" novalidate>
+        <label class="in-field" id="fEmail"><i data-ic="mail"></i><input type="email" id="authEmail" placeholder="Email address" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+        <label class="in-field" id="fPass"><i data-ic="lock"></i><input type="password" id="authPass" placeholder="Password" autocomplete="current-password"><button type="button" class="eye" data-action="toggle-pass" aria-label="Show password"><i data-ic="eye"></i></button></label>
+        <div class="strength" id="strength"><div class="bars"><span></span><span></span><span></span><span></span></div><em id="strengthText">Use 8 or more characters</em></div>
+        <label class="in-field" id="fPass2"><i data-ic="lock"></i><input type="password" id="authPass2" placeholder="Confirm password" autocomplete="new-password"></label>
+        <div class="auth-row" id="forgotRow"><button type="button" class="link" data-action="auth-mode" data-mode="forgot">Forgot password?</button></div>
+        <div class="auth-error" id="authError" role="alert"></div>
+        <p class="auth-legal" id="authLegal" hidden>By creating an account you agree to our <a class="link" href="terms.html">Terms</a> and <a class="link" href="privacy.html">Privacy Policy</a>.</p>
+        <button class="btn btn-primary btn-lg btn-block" id="authSubmit" type="submit"><span class="btn-label">Log in</span><span class="spinner"></span></button>
+      </form>
+
+      <div class="auth-done" id="authDone" hidden>
+        <div class="done-ic"><i data-ic="mail"></i></div>
+        <h3 id="doneTitle">Check your email</h3>
+        <p class="muted" id="doneText"></p>
+        <button class="btn btn-ghost btn-block" data-action="auth-mode" data-mode="login">Back to log in</button>
+      </div>
+
+      <p class="auth-foot" id="authFoot"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="screen-app" class="screen">
+  <header class="appbar">
+    <div class="appbar-in">
+      <div class="brand">
+        <div class="logo"><i data-ic="cards"></i></div>
+        <div class="brand-text">
+          <div class="title">Flashcards for Life</div>
+          <div class="sub" id="subline">Loading your cards</div>
+        </div>
+      </div>
+      <nav id="nav">
+        <span class="nav-ind" id="navInd"></span>
+        <button class="nav-btn active" data-view="flash"><span class="ni"><i data-ic="cards"></i></span><span class="l-long">Flashcards</span><span class="l-short">Study</span></button>
+        <button class="nav-btn" data-view="review"><span class="ni"><i data-ic="calendar"></i><span class="nav-badge" id="dueBadge" hidden>0</span></span><span class="l-long">Review</span><span class="l-short">Review</span></button>
+        <button class="nav-btn" data-view="list"><span class="ni"><i data-ic="list"></i></span><span class="l-long">Card List</span><span class="l-short">Cards</span></button>
+        <button class="nav-btn" data-view="concepts"><span class="ni"><i data-ic="grid"></i></span><span class="l-long">Concept Groups</span><span class="l-short">Groups</span></button>
+        <button class="nav-btn add" data-view="add"><span class="ni"><i data-ic="plus"></i></span><span class="l-long" id="navAddLong">Add Card</span><span class="l-short" id="navAddShort">Add</span></button>
+      </nav>
+      <div class="bar-right">
+        <button class="icon-btn hide-mobile" data-action="toggle-theme" data-theme-icon title="Toggle theme"></button>
+        <button class="avatar" id="avatarBtn" data-action="open-account" title="Account">?</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- FLASHCARDS -->
+  <section id="flash" class="view active">
+    <div class="deck-head">
+      <div class="stats">
+        <span class="counter" id="counter">0 / 0</span>
+        <span class="badge green" id="knownCount">0 Learned</span>
+        <span class="badge red" id="learningCount">0 Learning</span>
+      </div>
+      <button class="btn btn-ghost btn-sm opts-toggle" id="optsToggle"><i data-ic="sliders"></i> Deck options</button>
+    </div>
+    <div class="deck-opts glass" id="deckOpts">
+      <label class="fld"><span>Group</span><select id="deckGroup"></select></label>
+      <label class="fld"><span>Status</span>
+        <select id="deckFilter">
+          <option value="all">All cards</option>
+          <option value="learning">Learning</option>
+          <option value="almost">Almost</option>
+          <option value="learned">Learned</option>
+          <option value="confused">Confused</option>
+          <option value="hard">Hard</option>
+          <option value="unmarked">Unmarked</option>
+        </select></label>
+      <label class="fld"><span>Show first</span>
+        <select id="deckSide">
+          <option value="front">Front side</option>
+          <option value="back">Back side</option>
+          <option value="random">Random</option>
+        </select></label>
+      <label class="fld"><span>Cards</span>
+        <select id="deckSize">
+          <option value="20" selected>20</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+          <option value="all">All</option>
+        </select></label>
+      <button class="btn btn-primary" id="newDeck"><i data-ic="refresh"></i> New Deck</button>
+    </div>
+    <div class="progress"><div id="deckProgress"></div></div>
+    <div id="flashEmpty" hidden></div>
+    <div id="flashMain">
+      <div class="fc-area">
+        <button class="arrow" id="prev" aria-label="Previous card"><i data-ic="left"></i></button>
+        <div class="fc-wrap" id="fcWrap">
+          <div class="fc-tilt" id="fcTilt">
+            <div class="flashcard" id="card">
+              <div class="face front" id="faceFront"></div>
+              <div class="face back" id="faceBack"></div>
+            </div>
+          </div>
+        </div>
+        <button class="arrow" id="next" aria-label="Next card"><i data-ic="right"></i></button>
+      </div>
+      <div class="mobile-ctrl">
+        <button class="btn btn-ghost" id="mPrev" aria-label="Previous card"><i data-ic="left"></i></button>
+        <button class="btn btn-primary" id="mFlip">Flip card</button>
+        <button class="btn btn-ghost" id="mNext" aria-label="Next card"><i data-ic="right"></i></button>
+      </div>
+      <div class="tagbar" id="tagbar">
+        <button class="tag-btn st-learning" data-tag="learning">Learning</button>
+        <button class="tag-btn st-almost" data-tag="almost">Almost</button>
+        <button class="tag-btn st-learned" data-tag="learned">Learned</button>
+        <button class="tag-btn st-confused" data-tag="confused">Confused</button>
+        <button class="tag-btn st-hard" data-tag="hard">Hard</button>
+      </div>
+      <div class="kbd-hint hide-mobile">
+        <span><kbd>Space</kbd> flip</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd> move</span><span><kbd>1</kbd>to<kbd>5</kbd> tag</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW (spaced repetition) -->
+  <section id="review" class="view">
+    <div id="rvHome">
+      <div class="rv-stats">
+        <div class="rv-stat glass hl"><b id="rvDue">0</b><span>Due now</span></div>
+        <div class="rv-stat glass"><b id="rvWeek">0</b><span>Next 7 days</span></div>
+        <div class="rv-stat glass"><b id="rvActive">0</b><span>On schedule</span></div>
+        <div class="rv-stat glass"><b id="rvDone">0</b><span>Completed</span></div>
+      </div>
+      <div class="rv-hero glass" id="rvHero"></div>
+
+      <div class="rv-block glass">
+        <h3><i data-ic="calendar"></i> Upcoming reviews</h3>
+        <p class="muted">Cards come back on these days. Tap a card to change its schedule.</p>
+        <div id="rvUpcoming"></div>
+      </div>
+
+      <div class="rv-block glass">
+        <h3><i data-ic="plus"></i> Add cards to your schedule</h3>
+        <p class="muted">Turn on spaced repetition for many cards at once. You can also do it per card in the card editor.</p>
+        <div class="bulk-row">
+          <label class="fld"><span>Cards from</span><select id="bulkGroup"></select></label>
+          <label class="fld"><span>First review</span>
+            <select id="bulkStart">
+              <option value="schedule">Follow my series</option>
+              <option value="today">Today</option>
+              <option value="date">Pick a date</option>
+            </select></label>
+          <label class="fld" id="bulkDateWrap" hidden><span>Date</span><input type="date" id="bulkDate"></label>
+          <button class="btn btn-primary" id="bulkBtn">Schedule</button>
+        </div>
+      </div>
+
+      <div class="rv-block glass" id="rvSettings">
+        <h3><i data-ic="sliders"></i> Schedule and reminders</h3>
+        <div class="notice" id="setNotice" hidden></div>
+        <div class="set-row">
+          <span class="set-title">Your review series</span>
+          <em>Days to wait before each review. For example 3, 7, 30 means review after 3 days, then 7 days later, then 30 days later.</em>
+          <input type="text" id="setSteps" placeholder="1, 3, 7, 30" autocomplete="off">
+          <div class="presets" id="setPresets"></div>
+          <div id="setPreview"></div>
+        </div>
+        <div class="set-row">
+          <span class="set-title">When a card finishes the series</span>
+          <select id="setAfter">
+            <option value="stop">Mark it Learned and stop reviewing</option>
+            <option value="repeat">Keep reviewing at the last interval</option>
+          </select>
+        </div>
+        <div class="set-row toggle-row">
+          <div><span class="set-title">Schedule new cards automatically</span><em>New cards start on your series as soon as you save them.</em></div>
+          <label class="switch"><input type="checkbox" id="setAuto"><span></span></label>
+        </div>
+        <div class="set-row">
+          <div class="toggle-row">
+            <div><span class="set-title"><i data-ic="bell"></i> Email reminders</span><em>Get one email on days when you have cards due.</em></div>
+            <label class="switch"><input type="checkbox" id="setEmail"><span></span></label>
+          </div>
+          <div class="email-opts" id="setEmailOpts">
+            <label class="fld"><span>Send at</span><select id="setHour"></select></label>
+            <span class="muted small" id="setTz"></span>
+            <button class="btn btn-ghost btn-sm" id="testEmail"><i data-ic="send"></i> Send test email</button>
+          </div>
+        </div>
+        <div class="set-actions"><button class="btn btn-primary" id="saveSettings"><span class="btn-label">Save settings</span><span class="spinner"></span></button></div>
+      </div>
+    </div>
+
+    <div id="rvSession" hidden>
+      <div class="deck-head">
+        <div class="stats"><span class="counter" id="rvCounter">0 / 0</span><span class="badge" id="rvStep"></span></div>
+        <button class="btn btn-ghost btn-sm" id="rvExit"><i data-ic="x"></i> End session</button>
+      </div>
+      <div class="progress"><div id="rvProgress"></div></div>
+      <div class="fc-wrap" id="rvWrap">
+        <div class="flashcard" id="rvCard">
+          <div class="face front" id="rvFront"></div>
+          <div class="face back" id="rvBack"></div>
+        </div>
+      </div>
+      <div class="rv-show" id="rvShowRow"><button class="btn btn-primary btn-lg" id="rvShow">Show answer</button></div>
+      <div class="rate-row" id="rvRate" hidden>
+        <button class="rate again" data-r="again"><b>Again</b><span id="rl-again"></span></button>
+        <button class="rate hard" data-r="hard"><b>Hard</b><span id="rl-hard"></span></button>
+        <button class="rate good" data-r="good"><b>Good</b><span id="rl-good"></span></button>
+        <button class="rate easy" data-r="easy"><b>Easy</b><span id="rl-easy"></span></button>
+      </div>
+      <div class="rv-pick">
+        <button class="link" id="rvPickBtn"><i data-ic="calendar"></i> Choose the next review date myself</button>
+        <span id="rvPickWrap" hidden><input type="date" id="rvPickDate"> <button class="btn btn-primary btn-sm" id="rvPickSet">Set date</button></span>
+      </div>
+      <div class="kbd-hint hide-mobile"><span><kbd>Space</kbd> show answer</span><span><kbd>1</kbd>Again <kbd>2</kbd>Hard <kbd>3</kbd>Good <kbd>4</kbd>Easy</span></div>
+    </div>
+  </section>
+
+  <!-- CARD LIST -->
+  <section id="list" class="view">
+    <div class="search"><i data-ic="search"></i><input type="text" id="search" placeholder="Search cards, answers, notes..." autocomplete="off"></div>
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-filter="all">All <span class="filter-count" id="f-all">0</span></button>
+      <button class="filter-btn" data-filter="learning">Learning <span class="filter-count" id="f-learning">0</span></button>
+      <button class="filter-btn" data-filter="almost">Almost <span class="filter-count" id="f-almost">0</span></button>
+      <button class="filter-btn" data-filter="learned">Learned <span class="filter-count" id="f-learned">0</span></button>
+      <button class="filter-btn" data-filter="confused">Confused <span class="filter-count" id="f-confused">0</span></button>
+      <button class="filter-btn" data-filter="hard">Hard <span class="filter-count" id="f-hard">0</span></button>
+      <button class="filter-btn" data-filter="unmarked">Unmarked <span class="filter-count" id="f-unmarked">0</span></button>
+    </div>
+    <div class="list-ctrl">
+      <div class="l">
+        <select id="listGroup" title="Concept group"></select>
+        <select id="sortSel">
+          <option value="default">Oldest first</option>
+          <option value="newest">Newest first</option>
+          <option value="alpha">A to Z</option>
+        </select>
+        <button class="filter-btn" id="compactBtn">Compact</button>
+      </div>
+      <span class="muted small" id="listCount"></span>
+    </div>
+    <div id="wordList"></div>
+  </section>
+
+  <!-- CONCEPTS -->
+  <section id="concepts" class="view">
+    <div class="new-group">
+      <input type="text" id="newGroupName" placeholder="New group or category name..." autocomplete="off">
+      <button class="btn btn-primary" id="addGroupBtn"><i data-ic="plus"></i> Add</button>
+    </div>
+    <div class="search"><i data-ic="search"></i><input type="text" id="cgSearch" placeholder="Search concept groups..." autocomplete="off"></div>
+    <div id="groupList"></div>
+  </section>
+
+  <!-- ADD / EDIT -->
+  <section id="add" class="view">
+    <div class="form-card glass">
+      <div class="form-title" id="formTitle">Add a new card</div>
+      <div class="form-sub" id="formSub">Text, images, or both on each side.</div>
+      <div class="seg" id="typeSeg">
+        <span class="seg-ind"></span>
+        <button data-type="word" class="on">Word</button>
+        <button data-type="question">Question</button>
+        <button data-type="other">Other</button>
+      </div>
+      <div class="sides">
+        <div class="side-box" data-side="front">
+          <div class="side-head"><span class="side-num">1</span><div class="label" id="frontLabel">Front · Word</div></div>
+          <textarea id="fFront" placeholder="Type the word..."></textarea>
+          <div class="drop" id="drop-front">
+            <input type="file" accept="image/*" hidden>
+            <div class="drop-empty"><i data-ic="image"></i><span>Add image</span><span class="small">Tap, drag in, or paste</span></div>
+            <img alt="">
+            <button class="rm" title="Remove image" type="button"><i data-ic="x"></i></button>
+          </div>
+        </div>
+        <div class="side-box" data-side="back">
+          <div class="side-head"><span class="side-num">2</span><div class="label" id="backLabel">Back · Meaning</div></div>
+          <textarea id="fBack" placeholder="Type the meaning..."></textarea>
+          <div class="drop" id="drop-back">
+            <input type="file" accept="image/*" hidden>
+            <div class="drop-empty"><i data-ic="image"></i><span>Add image</span><span class="small">Tap, drag in, or paste</span></div>
+            <img alt="">
+            <button class="rm" title="Remove image" type="button"><i data-ic="x"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">Notes / Example <span class="label-note">(optional, shown on the back)</span></div>
+        <textarea class="full" id="fNotes" placeholder="Example sentence, mnemonic, explanation..."></textarea>
+      </div>
+      <div class="field">
+        <div class="label">Concept groups / Categories</div>
+        <div class="ginput" id="ginput">
+          <span id="gchosen" class="gchips"></span>
+          <input type="text" id="gtext" list="groupDatalist" placeholder="Type a group, press Enter" autocomplete="off">
+        </div>
+        <datalist id="groupDatalist"></datalist>
+        <div class="gsuggest" id="gsuggest"></div>
+      </div>
+      <div class="field sr-field">
+        <div class="toggle-row">
+          <div><div class="label"><i data-ic="calendar"></i> Spaced repetition</div><em>Bring this card back for review on a schedule.</em></div>
+          <label class="switch"><input type="checkbox" id="srOn"><span></span></label>
+        </div>
+        <div id="srOpts" hidden>
+          <div class="sr-grid">
+            <label class="fld"><span>Review series</span><select id="srSched"></select></label>
+            <label class="fld" id="srCustomWrap" hidden><span>Custom days</span><input type="text" id="srCustom" placeholder="3, 7, 30" autocomplete="off"></label>
+            <label class="fld"><span>Next review</span><select id="srStart"></select></label>
+            <label class="fld" id="srDateWrap" hidden><span>Date</span><input type="date" id="srDate"></label>
+          </div>
+          <div class="sr-status muted small" id="srStatus"></div>
+          <div id="srPreview"></div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <span class="kbd-tip"><kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Enter</kbd> to save and add another</span>
+        <button class="btn btn-ghost" id="cancelEdit" hidden>Cancel</button>
+        <button class="btn btn-danger" id="deleteEdit" hidden>Delete</button>
+        <button class="btn btn-success" id="saveAnother"><span class="btn-label">Save + Next</span><span class="spinner"></span></button>
+        <button class="btn btn-primary" id="saveCard"><span class="btn-label">Save Card</span><span class="spinner"></span></button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- account modal -->
+<div class="modal" id="accModal" role="dialog" aria-modal="true" aria-labelledby="accEmail">
+  <div class="modal-card glass">
+    <div class="grabber"></div>
+    <button class="icon-btn modal-x" data-action="close-modal" aria-label="Close"><i data-ic="x"></i></button>
+    <div class="acc-head">
+      <div class="avatar avatar-lg" id="accAvatar">?</div>
+      <div style="min-width:0">
+        <div class="acc-email" id="accEmail"></div>
+        <div class="muted small" id="accSince"></div>
+      </div>
+    </div>
+    <div class="acc-stats" id="accStats"></div>
+    <div class="acc-list">
+      <button class="acc-item show-mobile" data-action="toggle-theme"><span data-theme-icon></span><span>Switch theme</span></button>
+      <button class="acc-item" data-action="export"><i data-ic="download"></i><span>Export backup</span><em>Download all cards and images as a file</em></button>
+      <button class="acc-item" data-action="import"><i data-ic="upload"></i><span>Import backup</span><em>Also works with files from the offline version</em></button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="acc-item danger" data-action="wipe"><i data-ic="trash"></i><span>Erase all cards</span><em>Deletes every card, group and image</em></button>
+      <button class="acc-item" data-action="sign-out"><i data-ic="logout"></i><span>Sign out</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="popover" id="popover"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
