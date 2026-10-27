@@ -31,7 +31,10 @@
 </head>
 <body data-screen="loading">
 
-<div class="aurora" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><div class="gridlines"></div></div>
+<div class="aurora" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span><div class="gridlines"></div><div class="noise"></div></div>
+<canvas id="scene3d" aria-hidden="true"></canvas>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
 <!-- ============ LOADING ============ -->
 <div id="screen-loading" class="screen">
@@ -98,19 +101,30 @@
     </div>
   </main>
 
+  <div class="marquee" aria-hidden="true">
+    <div class="mq-row"><div class="mq-track">
+      <span>Spaced repetition</span><span>Active recall</span><span>HBM4</span><span>Capitulation</span><span>Jevons paradox</span><span>Concept groups</span><span>3 · 7 · 30 days</span><span>Multiple compression</span><span>NVL72</span><span>Ebbinghaus curve</span>
+      <span>Spaced repetition</span><span>Active recall</span><span>HBM4</span><span>Capitulation</span><span>Jevons paradox</span><span>Concept groups</span><span>3 · 7 · 30 days</span><span>Multiple compression</span><span>NVL72</span><span>Ebbinghaus curve</span>
+    </div></div>
+    <div class="mq-row rev"><div class="mq-track">
+      <span>Text and images</span><span>Email reminders</span><span>Whipsaw</span><span>Dean Smith Four Corners</span><span>Short squeeze</span><span>Ted Williams</span><span>Divergence</span><span>Learned</span><span>Notional exposure</span><span>Any device</span>
+      <span>Text and images</span><span>Email reminders</span><span>Whipsaw</span><span>Dean Smith Four Corners</span><span>Short squeeze</span><span>Ted Williams</span><span>Divergence</span><span>Learned</span><span>Notional exposure</span><span>Any device</span>
+    </div></div>
+  </div>
+
   <section class="features">
     <div class="sec-head reveal">
       <div class="pill"><i data-ic="layers"></i> Features</div>
-      <h2>Everything you need to actually remember</h2>
+      <h2>Everything you need to <span class="gtext">actually remember</span></h2>
       <p class="muted">Simple enough for a quick vocab list, flexible enough for a whole degree.</p>
     </div>
     <div class="feat-grid">
-      <div class="feat reveal"><div class="feat-ic"><i data-ic="image"></i></div><h3>Two sided, text or images</h3><p>Put a word, question, diagram or photo on either side. Paste screenshots straight in.</p></div>
-      <div class="feat reveal" style="--d:.06s"><div class="feat-ic"><i data-ic="layers"></i></div><h3>Concept groups</h3><p>Organize cards into categories like Biology, GRE words or Interview prep, and study one group at a time.</p></div>
-      <div class="feat reveal" style="--d:.12s"><div class="feat-ic"><i data-ic="chart"></i></div><h3>Track what you know</h3><p>Mark cards as Learning, Almost, Learned, Confused or Hard, then focus on the ones that need work.</p></div>
-      <div class="feat reveal"><div class="feat-ic"><i data-ic="calendar"></i></div><h3>Spaced repetition</h3><p>Cards come back right before you would forget them, on a series you choose like 3, 7 and 30 days, with email reminders.</p></div>
-      <div class="feat reveal" style="--d:.06s"><div class="feat-ic"><i data-ic="lock"></i></div><h3>Private by default</h3><p>Your cards and images are tied to your account. Nobody else can see them.</p></div>
-      <div class="feat reveal" style="--d:.12s"><div class="feat-ic"><i data-ic="cloud"></i></div><h3>Every device</h3><p>Add a card on your laptop, review it on your phone. Everything stays in sync.</p></div>
+      <div class="feat reveal" data-tilt><div class="feat-ic"><i data-ic="image"></i></div><h3>Two sided, text or images</h3><p>Put a word, question, diagram or photo on either side. Paste screenshots straight in.</p></div>
+      <div class="feat reveal" data-tilt style="--d:.06s"><div class="feat-ic"><i data-ic="layers"></i></div><h3>Concept groups</h3><p>Organize cards into categories like Biology, GRE words or Interview prep, and study one group at a time.</p></div>
+      <div class="feat reveal" data-tilt style="--d:.12s"><div class="feat-ic"><i data-ic="chart"></i></div><h3>Track what you know</h3><p>Mark cards as Learning, Almost, Learned, Confused or Hard, then focus on the ones that need work.</p></div>
+      <div class="feat reveal" data-tilt><div class="feat-ic"><i data-ic="calendar"></i></div><h3>Spaced repetition</h3><p>Cards come back right before you would forget them, on a series you choose like 3, 7 and 30 days, with email reminders.</p></div>
+      <div class="feat reveal" data-tilt style="--d:.06s"><div class="feat-ic"><i data-ic="lock"></i></div><h3>Private by default</h3><p>Your cards and images are tied to your account. Nobody else can see them.</p></div>
+      <div class="feat reveal" data-tilt style="--d:.12s"><div class="feat-ic"><i data-ic="cloud"></i></div><h3>Every device</h3><p>Add a card on your laptop, review it on your phone. Everything stays in sync.</p></div>
     </div>
   </section>
 
@@ -118,7 +132,7 @@
   <section class="research" id="research">
     <div class="sec-head reveal">
       <div class="pill"><i data-ic="chart"></i> The science</div>
-      <h2>Built on 140 years of memory research</h2>
+      <h2>Built on <span class="gtext">140 years</span> of memory research</h2>
       <p class="muted">Two study techniques come out on top again and again: <b>active recall</b> (testing yourself instead of rereading) and <b>spaced repetition</b> (reviewing over growing gaps of time). Here is the evidence, and how we built it into Flashcards for Life.</p>
     </div>
 
@@ -187,10 +201,10 @@
 
     <!-- 4. Big numbers -->
     <div class="stat-grid">
-      <div class="stat glass reveal"><b><span data-count="317">0</span></b><h4>experiments reviewed</h4><p>A major review of spacing research found spaced study beat cramming across 317 experiments.</p><cite>Cepeda et al., 2006, <i>Psychological Bulletin</i></cite></div>
-      <div class="stat glass reveal" style="--d:.06s"><b><span data-count="90">0</span>%</b><h4>learned more with spacing</h4><p>In a flashcard study, spacing beat cramming for 90% of students...</p><cite>Kornell, 2009, <i>Applied Cognitive Psychology</i></cite></div>
-      <div class="stat glass reveal" style="--d:.12s"><b><span data-count="72">0</span>%</b><h4>believed cramming worked better</h4><p>...yet most students thought cramming had worked better. Our intuition about learning is often wrong.</p><cite>Kornell, 2009</cite></div>
-      <div class="stat glass reveal" style="--d:.18s"><b>g = <span data-count="0.61" data-dec="2">0</span></b><h4>effect of practice testing</h4><p>A meta-analysis of 272 effects found testing clearly improves learning, a medium to large effect.</p><cite>Adesope et al., 2017, <i>Review of Educational Research</i></cite></div>
+      <div class="stat glass reveal gb" data-tilt><b><span data-count="317">0</span></b><h4>experiments reviewed</h4><p>A major review of spacing research found spaced study beat cramming across 317 experiments.</p><cite>Cepeda et al., 2006, <i>Psychological Bulletin</i></cite></div>
+      <div class="stat glass reveal gb" data-tilt style="--d:.06s"><b><span data-count="90">0</span>%</b><h4>learned more with spacing</h4><p>In a flashcard study, spacing beat cramming for 90% of students...</p><cite>Kornell, 2009, <i>Applied Cognitive Psychology</i></cite></div>
+      <div class="stat glass reveal gb" data-tilt style="--d:.12s"><b><span data-count="72">0</span>%</b><h4>believed cramming worked better</h4><p>...yet most students thought cramming had worked better. Our intuition about learning is often wrong.</p><cite>Kornell, 2009</cite></div>
+      <div class="stat glass reveal gb" data-tilt style="--d:.18s"><b>g = <span data-count="0.61" data-dec="2">0</span></b><h4>effect of practice testing</h4><p>A meta-analysis of 272 effects found testing clearly improves learning, a medium to large effect.</p><cite>Adesope et al., 2017, <i>Review of Educational Research</i></cite></div>
     </div>
 
     <!-- 5. Dunlosky -->
@@ -211,13 +225,13 @@
     <div class="built reveal">
       <div class="sec-head">
         <div class="pill"><i data-ic="sparkle"></i> So we built this</div>
-        <h2>The research, turned into an app</h2>
+        <h2>The research, <span class="gtext">turned into an app</span></h2>
       </div>
       <div class="built-grid">
-        <div class="built-item glass"><div class="feat-ic"><i data-ic="cards"></i></div><h3>Active recall on every card</h3><p>You see one side and try to remember the other before flipping. Every review asks you to recall, never just reread.</p></div>
-        <div class="built-item glass"><div class="feat-ic"><i data-ic="calendar"></i></div><h3>Your own spacing series</h3><p>Choose gaps like 3, 7 and 30 days. Again, Hard, Good and Easy move each card along its series.</p></div>
-        <div class="built-item glass"><div class="feat-ic"><i data-ic="bell"></i></div><h3>Reminders at the right time</h3><p>An email on the days cards are due, so reviews happen when they matter most.</p></div>
-        <div class="built-item glass"><div class="feat-ic"><i data-ic="chart"></i></div><h3>Honest progress tracking</h3><p>Tags and review counts show what you really know, not what only feels familiar.</p></div>
+        <div class="built-item glass gb" data-tilt><div class="feat-ic"><i data-ic="cards"></i></div><h3>Active recall on every card</h3><p>You see one side and try to remember the other before flipping. Every review asks you to recall, never just reread.</p></div>
+        <div class="built-item glass gb" data-tilt><div class="feat-ic"><i data-ic="calendar"></i></div><h3>Your own spacing series</h3><p>Choose gaps like 3, 7 and 30 days. Again, Hard, Good and Easy move each card along its series.</p></div>
+        <div class="built-item glass gb" data-tilt><div class="feat-ic"><i data-ic="bell"></i></div><h3>Reminders at the right time</h3><p>An email on the days cards are due, so reviews happen when they matter most.</p></div>
+        <div class="built-item glass gb" data-tilt><div class="feat-ic"><i data-ic="chart"></i></div><h3>Honest progress tracking</h3><p>Tags and review counts show what you really know, not what only feels familiar.</p></div>
       </div>
       <div class="sched-demo glass">
         <div class="viz-title">How a card travels through a 3, 7, 30 day series</div>
@@ -257,17 +271,17 @@
   <section class="steps">
     <div class="sec-head reveal">
       <div class="pill"><i data-ic="sparkle"></i> How it works</div>
-      <h2>Three steps. That is it.</h2>
+      <h2>Three steps. <span class="gtext">That is it.</span></h2>
     </div>
     <div class="step-grid">
-      <div class="step reveal"><span class="step-n">1</span><h3>Create your account</h3><p>Sign up with your email in a few seconds.</p></div>
-      <div class="step reveal" style="--d:.08s"><span class="step-n">2</span><h3>Add your cards</h3><p>Words, questions, pictures. Put them in concept groups.</p></div>
-      <div class="step reveal" style="--d:.16s"><span class="step-n">3</span><h3>Study and track</h3><p>Flip, tag, and watch your Learned count grow.</p></div>
+      <div class="step reveal" data-tilt><span class="step-n">1</span><h3>Create your account</h3><p>Sign up with your email in a few seconds.</p></div>
+      <div class="step reveal" data-tilt style="--d:.08s"><span class="step-n">2</span><h3>Add your cards</h3><p>Words, questions, pictures. Put them in concept groups.</p></div>
+      <div class="step reveal" data-tilt style="--d:.16s"><span class="step-n">3</span><h3>Study and track</h3><p>Flip, tag, and watch your Learned count grow.</p></div>
     </div>
   </section>
 
-  <section class="final-cta reveal">
-    <h2>Start your first deck today</h2>
+  <section class="final-cta reveal gb">
+    <h2>Start your <span class="gtext">first deck</span> today</h2>
     <p>It takes less than a minute to make your first card.</p>
     <button class="btn btn-primary btn-lg" data-action="open-signup">Create free account <i data-ic="arrowRight"></i></button>
   </section>
@@ -285,7 +299,7 @@
       <button class="btn btn-ghost btn-sm" data-action="go-landing"><i data-ic="left"></i> Home</button>
       <button class="icon-btn" data-action="toggle-theme" data-theme-icon title="Toggle theme"></button>
     </div>
-    <div class="auth-card glass" id="authCard">
+    <div class="auth-card glass gb" id="authCard">
       <div class="logo logo-lg"><i data-ic="cards"></i></div>
       <h2 id="authTitle">Welcome back</h2>
       <p class="muted" id="authSub">Log in to keep studying.</p>
@@ -357,7 +371,7 @@
       </div>
       <button class="btn btn-ghost btn-sm opts-toggle" id="optsToggle"><i data-ic="sliders"></i> Deck options</button>
     </div>
-    <div class="deck-opts glass" id="deckOpts">
+    <div class="deck-opts glass gb" id="deckOpts">
       <label class="fld"><span>Group</span><select id="deckGroup"></select></label>
       <label class="fld"><span>Status</span>
         <select id="deckFilter">
@@ -552,7 +566,7 @@
 
   <!-- ADD / EDIT -->
   <section id="add" class="view">
-    <div class="form-card glass">
+    <div class="form-card glass gb">
       <div class="form-title" id="formTitle">Add a new card</div>
       <div class="form-sub" id="formSub">Text, images, or both on each side.</div>
       <div class="seg" id="typeSeg">
@@ -625,7 +639,7 @@
 
 <!-- account modal -->
 <div class="modal" id="accModal" role="dialog" aria-modal="true" aria-labelledby="accEmail">
-  <div class="modal-card glass">
+  <div class="modal-card glass gb">
     <div class="grabber"></div>
     <button class="icon-btn modal-x" data-action="close-modal" aria-label="Close"><i data-ic="x"></i></button>
     <div class="acc-head">
@@ -655,5 +669,8 @@
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/research.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/scene3d.js"></script>
+<script src="js/fx.js"></script>
 </body>
 </html>
