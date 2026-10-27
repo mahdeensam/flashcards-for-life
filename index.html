@@ -33,6 +33,7 @@
       <span class="title">Flashcards for Life</span>
     </div>
     <div class="lp-actions">
+      <a class="btn btn-ghost hide-mobile" href="#research">Research</a>
       <button class="icon-btn" data-action="toggle-theme" data-theme-icon title="Toggle theme"></button>
       <button class="btn btn-ghost" data-action="open-login">Log in</button>
       <button class="btn btn-primary hide-xs" data-action="open-signup">Create account</button>
@@ -53,6 +54,7 @@
         <span><i data-ic="check"></i>Text and images</span>
         <span><i data-ic="check"></i>Syncs everywhere</span>
       </div>
+      <a class="sponsor-chip reveal" style="--d:.4s" href="#sponsor"><span class="sc-mark">LIEE</span><span>Sponsored by <b>Lumino Institute of Education Economics</b></span></a>
     </div>
 
     <div class="hero-visual reveal" style="--d:.2s">
@@ -96,6 +98,146 @@
     </div>
   </section>
 
+  <!-- RESEARCH -->
+  <section class="research" id="research">
+    <div class="sec-head reveal">
+      <div class="pill"><i data-ic="chart"></i> The science</div>
+      <h2>Built on 140 years of memory research</h2>
+      <p class="muted">Two study techniques come out on top again and again: <b>active recall</b> (testing yourself instead of rereading) and <b>spaced repetition</b> (reviewing over growing gaps of time). Here is the evidence, and how we built it into Flashcards for Life.</p>
+    </div>
+
+    <!-- 1. Forgetting curve -->
+    <div class="rs-card glass reveal">
+      <div class="rs-text">
+        <span class="rs-kicker">The problem</span>
+        <h3>Without review, memory fades fast</h3>
+        <p>In 1885 Hermann Ebbinghaus memorized lists and measured how much easier they were to relearn after a delay. Within a day, most of the benefit of studying was gone. After a month, only about a fifth remained.</p>
+        <p class="rs-note">Measure: "savings", how much less time relearning took compared with the first time.</p>
+      </div>
+      <div class="rs-viz">
+        <div class="viz-title">Memory retained after learning <span>Ebbinghaus, 1885</span></div>
+        <div class="viz" id="vizCurve" data-viz="curve" role="img" aria-label="Line chart: retention drops from 58 percent after 20 minutes to 21 percent after 31 days"></div>
+        <details class="viz-table"><summary>View data</summary>
+          <table><thead><tr><th>Time after learning</th><th>Savings</th></tr></thead><tbody>
+            <tr><td>20 minutes</td><td>58%</td></tr><tr><td>1 hour</td><td>44%</td></tr><tr><td>9 hours</td><td>36%</td></tr>
+            <tr><td>1 day</td><td>34%</td></tr><tr><td>2 days</td><td>28%</td></tr><tr><td>6 days</td><td>25%</td></tr><tr><td>31 days</td><td>21%</td></tr>
+          </tbody></table></details>
+      </div>
+    </div>
+
+    <!-- 2. Testing vs restudy -->
+    <div class="rs-card glass reveal rs-flip">
+      <div class="rs-text">
+        <span class="rs-kicker">Active recall</span>
+        <h3>Testing yourself beats rereading</h3>
+        <p>Students read short passages, then either reread them or tried to recall them from memory. Five minutes later, rereading looked slightly better. But two days and one week later, the students who tested themselves remembered far more.</p>
+        <p class="rs-note">Rereading feels productive. Recall is what actually lasts.</p>
+      </div>
+      <div class="rs-viz">
+        <div class="viz-title">Share of the passage recalled <span>Roediger &amp; Karpicke, 2006</span></div>
+        <div class="viz-legend"><span><i class="sw s1"></i>Reread</span><span><i class="sw s2"></i>Tested themselves</span></div>
+        <div class="viz" id="vizBars" data-viz="bars" role="img" aria-label="Bar chart: after one week, students who tested themselves recalled 56 percent versus 42 percent for rereading"></div>
+        <details class="viz-table"><summary>View data</summary>
+          <table><thead><tr><th>Final test</th><th>Reread</th><th>Tested themselves</th></tr></thead><tbody>
+            <tr><td>5 minutes</td><td>81%</td><td>75%</td></tr><tr><td>2 days</td><td>54%</td><td>68%</td></tr><tr><td>1 week</td><td>42%</td><td>56%</td></tr>
+          </tbody></table></details>
+      </div>
+    </div>
+
+    <!-- 3. Karpicke & Roediger 2008 -->
+    <div class="rs-card glass reveal">
+      <div class="rs-text">
+        <span class="rs-kicker">Retrieval is the key</span>
+        <h3>Keep testing, and you keep it</h3>
+        <p>Students learned 40 Swahili words. Some kept testing themselves on words they already knew. Others dropped those words from testing but kept studying them. One week later the difference was enormous.</p>
+        <p class="rs-note">Studying more did not help. Retrieving more did.</p>
+      </div>
+      <div class="rs-viz">
+        <div class="viz-title">Words remembered one week later <span>Karpicke &amp; Roediger, 2008, <i>Science</i></span></div>
+        <div class="big-compare">
+          <div class="bc-row">
+            <div class="bc-label">Kept testing themselves</div>
+            <div class="bc-track"><div class="bc-fill s2" style="--w:80%"></div></div>
+            <div class="bc-num"><b data-count="80">0</b>%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">Stopped testing, kept studying</div>
+            <div class="bc-track"><div class="bc-fill s1" style="--w:36%"></div></div>
+            <div class="bc-num"><b data-count="36">0</b>%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Big numbers -->
+    <div class="stat-grid">
+      <div class="stat glass reveal"><b><span data-count="317">0</span></b><h4>experiments reviewed</h4><p>A major review of spacing research found spaced study beat cramming across 317 experiments.</p><cite>Cepeda et al., 2006, <i>Psychological Bulletin</i></cite></div>
+      <div class="stat glass reveal" style="--d:.06s"><b><span data-count="90">0</span>%</b><h4>learned more with spacing</h4><p>In a flashcard study, spacing beat cramming for 90% of students...</p><cite>Kornell, 2009, <i>Applied Cognitive Psychology</i></cite></div>
+      <div class="stat glass reveal" style="--d:.12s"><b><span data-count="72">0</span>%</b><h4>believed cramming worked better</h4><p>...yet most students thought cramming had worked better. Our intuition about learning is often wrong.</p><cite>Kornell, 2009</cite></div>
+      <div class="stat glass reveal" style="--d:.18s"><b>g = <span data-count="0.61" data-dec="2">0</span></b><h4>effect of practice testing</h4><p>A meta-analysis of 272 effects found testing clearly improves learning, a medium to large effect.</p><cite>Adesope et al., 2017, <i>Review of Educational Research</i></cite></div>
+    </div>
+
+    <!-- 5. Dunlosky -->
+    <div class="rs-card glass reveal rs-flip">
+      <div class="rs-text">
+        <span class="rs-kicker">What works best</span>
+        <h3>Only two techniques earned the top rating</h3>
+        <p>A landmark review rated ten popular study techniques on how well they work across students, subjects and situations. Just two were rated high utility: practice testing and distributed (spaced) practice. Highlighting and rereading, the most popular habits, were rated low.</p>
+        <p class="rs-note">Flashcards for Life is built around exactly those two.</p>
+      </div>
+      <div class="rs-viz">
+        <div class="viz-title">Utility rating of 10 study techniques <span>Dunlosky et al., 2013</span></div>
+        <div class="dl-list" id="dlList"></div>
+      </div>
+    </div>
+
+    <!-- 6. How we built it -->
+    <div class="built reveal">
+      <div class="sec-head">
+        <div class="pill"><i data-ic="sparkle"></i> So we built this</div>
+        <h2>The research, turned into an app</h2>
+      </div>
+      <div class="built-grid">
+        <div class="built-item glass"><div class="feat-ic"><i data-ic="cards"></i></div><h3>Active recall on every card</h3><p>You see one side and try to remember the other before flipping. Every review asks you to recall, never just reread.</p></div>
+        <div class="built-item glass"><div class="feat-ic"><i data-ic="calendar"></i></div><h3>Your own spacing series</h3><p>Choose gaps like 3, 7 and 30 days. Again, Hard, Good and Easy move each card along its series.</p></div>
+        <div class="built-item glass"><div class="feat-ic"><i data-ic="bell"></i></div><h3>Reminders at the right time</h3><p>An email on the days cards are due, so reviews happen when they matter most.</p></div>
+        <div class="built-item glass"><div class="feat-ic"><i data-ic="chart"></i></div><h3>Honest progress tracking</h3><p>Tags and review counts show what you really know, not what only feels familiar.</p></div>
+      </div>
+      <div class="sched-demo glass">
+        <div class="viz-title">How a card travels through a 3, 7, 30 day series</div>
+        <div class="sched-line" id="schedLine"></div>
+      </div>
+    </div>
+
+    <div class="refs reveal">
+      <details>
+        <summary>Sources</summary>
+        <ol>
+          <li>Ebbinghaus, H. (1885). <i>Über das Gedächtnis</i> (Memory: A Contribution to Experimental Psychology).</li>
+          <li>Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. <i>Psychological Science, 17</i>(3), 249–255.</li>
+          <li>Karpicke, J. D., &amp; Roediger, H. L. (2008). The critical importance of retrieval for learning. <i>Science, 319</i>(5865), 966–968.</li>
+          <li>Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., &amp; Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. <i>Psychological Bulletin, 132</i>(3), 354–380.</li>
+          <li>Kornell, N. (2009). Optimising learning using flashcards: Spacing is more effective than cramming. <i>Applied Cognitive Psychology, 23</i>(9), 1297–1317.</li>
+          <li>Adesope, O. O., Trevisan, D. A., &amp; Sundararajan, N. (2017). Rethinking the use of tests: A meta-analysis of practice testing. <i>Review of Educational Research, 87</i>(3), 659–701.</li>
+          <li>Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., &amp; Willingham, D. T. (2013). Improving students' learning with effective learning techniques. <i>Psychological Science in the Public Interest, 14</i>(1), 4–58.</li>
+        </ol>
+        <p class="muted small">Figures are taken from the published studies and rounded to whole numbers.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- SPONSOR -->
+  <section class="sponsor reveal" id="sponsor">
+    <div class="sponsor-card glass">
+      <div class="sponsor-mark" aria-hidden="true"><span>LIEE</span></div>
+      <div class="sponsor-text">
+        <span class="rs-kicker">Sponsored by</span>
+        <h3>Lumino Institute of Education Economics</h3>
+        <p class="muted">Flashcards for Life is proudly sponsored by the Lumino Institute of Education Economics (LIEE).</p>
+      </div>
+    </div>
+  </section>
+
   <section class="steps">
     <div class="sec-head reveal">
       <div class="pill"><i data-ic="sparkle"></i> How it works</div>
@@ -116,7 +258,7 @@
 
   <footer class="lp-foot">
     <div class="brand"><div class="logo logo-sm"><i data-ic="cards"></i></div><span>Flashcards for Life</span></div>
-    <span class="small"><a class="link" href="privacy.html">Privacy</a> · <a class="link" href="terms.html">Terms</a> · <span class="muted">Made for lifelong learners.</span></span>
+    <span class="small"><span class="muted">Sponsored by LIEE</span> · <a class="link" href="privacy.html">Privacy</a> · <a class="link" href="terms.html">Terms</a></span>
   </footer>
 </div>
 
@@ -496,5 +638,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
+<script src="js/research.js"></script>
 </body>
 </html>
