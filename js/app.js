@@ -65,6 +65,7 @@ const I = {
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'
@@ -307,6 +308,10 @@ const actions = {
   "go-add": () => { resetForm(); showView("add"); },
   "reset-filters": resetDeckFilters,
   "open-account": openAccount,
+  "edit-profile": openProfile,
+  "profile-back": closeProfile,
+  "pf-pick": () => $("#pfFile").click(),
+  "pf-remove": () => { pfBlob = null; pfRemoved = true; drawPfAvatar(); },
   "close-modal": closeModal,
   "sign-out": signOut,
   "export": exportBackup,
@@ -541,7 +546,8 @@ async function loadData() {
   cards = check(c) || [];
   groups = (check(g) || []).map(x => x.name);
   cards.flatMap(x => x.groups || []).forEach(n => { if (!groups.includes(n)) groups.push(n); });
-  await signUrls(cards.flatMap(x => [x.front_img, x.back_img]).filter(Boolean));
+  await signUrls([...cards.flatMap(x => [x.front_img, x.back_img]), avatarPath()].filter(Boolean));
+  renderAccountChip();
 }
 async function loadSettings() {
   const { data, error } = await sb.from("user_settings").select("*").maybeSingle();
@@ -570,7 +576,7 @@ async function signUrls(paths) {
 // signed links last a day; refresh them for long-open tabs
 setInterval(async () => {
   if (!user || !loaded) return;
-  const paths = cards.flatMap(x => [x.front_img, x.back_img]).filter(p => p && !String(urls[p]).startsWith("blob:"));
+  const paths = [...cards.flatMap(x => [x.front_img, x.back_img]), avatarPath()].filter(p => p && !String(urls[p]).startsWith("blob:"));
   paths.forEach(p => delete urls[p]);
   await signUrls(paths);
 }, 1000 * 60 * 60 * 12);
@@ -631,7 +637,7 @@ $$(".nav-btn").forEach(b => b.addEventListener("click", () => {
 
 function updateSubline() {
   $("#subline").textContent = !loaded ? "Loading your cards" :
-    `${cards.length} card${cards.length === 1 ? "" : "s"} · ${groups.length} group${groups.length === 1 ? "" : "s"}`;
+    `${profileName() ? "Hi " + profileName().split(/\s+/)[0] + " · " : ""}${cards.length} card${cards.length === 1 ? "" : "s"} · ${groups.length} group${groups.length === 1 ? "" : "s"}`;
   updateDueBadge();
 }
 function updateDueBadge() {
@@ -643,10 +649,19 @@ function updateDueBadge() {
 }
 // cards become due at midnight; keep the badge fresh for open tabs
 setInterval(() => { if (loaded) { updateDueBadge(); if (currentView() === "review" && $("#rvSession").hidden) renderReview(); } }, 60000);
+function profileName() { return ((user && user.user_metadata && user.user_metadata.full_name) || "").trim(); }
+function avatarPath() { return (user && user.user_metadata && user.user_metadata.avatar_path) || ""; }
+function avatarHTML() {
+  const src = imgUrl(avatarPath());
+  if (src) return `<img src="${esc(src)}" alt="">`;
+  return esc((profileName() || (user && user.email) || "?").charAt(0));
+}
 function renderAccountChip() {
-  const letter = ((user && user.email) || "?").charAt(0);
-  $("#avatarBtn").textContent = letter;
-  $("#accAvatar").textContent = letter;
+  const h = avatarHTML();
+  $("#avatarBtn").innerHTML = h;
+  $("#accAvatar").innerHTML = h;
+  $("#avatarBtn").title = profileName() || "Account";
+  $("#accName").textContent = profileName();
 }
 
 /* ---------- group selects ---------- */
@@ -1623,13 +1638,106 @@ function openAccount() {
   const learned = cards.filter(c => tagOf(c) === "learned").length;
   $("#accStats").innerHTML = [["Cards", cards.length], ["Learned", learned], ["Groups", groups.length]]
     .map(([k, v]) => `<div class="acc-stat"><b>${v}</b><span>${k}</span></div>`).join("");
+  renderAccountChip();
+  $("#accProfile").hidden = true;
+  $("#accMain").hidden = false;
   $("#accModal").classList.add("show");
   scrim.classList.add("show");
 }
 function closeModal() {
   $("#accModal").classList.remove("show");
+  pfBlob = null;
   if (!pop.classList.contains("show")) scrim.classList.remove("show");
 }
+
+
+/* ---------- edit profile ---------- */
+let pfBlob = null, pfPreview = "", pfRemoved = false;
+function openProfile() {
+  if (!user) return;
+  if (!$("#accModal").classList.contains("show")) openAccount();
+  $("#accMain").hidden = true;
+  $("#accProfile").hidden = false;
+  $("#pfName").value = profileName();
+  $("#pfEmail").value = user.email || "";
+  pfBlob = null; pfRemoved = false;
+  drawPfAvatar();
+  if (!isMobile()) setTimeout(() => $("#pfName").focus(), 120);
+}
+function closeProfile() {
+  pfBlob = null;
+  $("#accProfile").hidden = true;
+  $("#accMain").hidden = false;
+  renderAccountChip();
+}
+function drawPfAvatar() {
+  const src = pfBlob ? pfPreview : (!pfRemoved && imgUrl(avatarPath()));
+  $("#pfAvatar").innerHTML = src ? `<img src="${esc(src)}" alt="">` : esc(($("#pfName").value.trim() || user.email || "?").charAt(0));
+  $("#pfRemove").hidden = !src;
+}
+// center-crop to a square and shrink to 320px
+function squareAvatar(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const side = Math.min(im.naturalWidth, im.naturalHeight);
+      const cv = document.createElement("canvas"); cv.width = cv.height = 320;
+      cv.getContext("2d").drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, 320, 320);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b => {
+        if (b && b.type === "image/webp") return res(b);
+        cv.toBlob(b2 => b2 ? res(b2) : rej(new Error("Couldn't process that image.")), "image/jpeg", 0.9);
+      }, "image/webp", 0.9);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("This image format can't be read by your browser.")); };
+    im.src = url;
+  });
+}
+async function pickAvatar(file) {
+  if (!file || !file.type.startsWith("image/")) return toast("Choose an image file", "err");
+  try {
+    pfBlob = await squareAvatar(file);
+    pfPreview = URL.createObjectURL(pfBlob);
+    pfRemoved = false;
+    drawPfAvatar();
+  } catch (e) { toast(e.message || "Couldn't load image", "err"); }
+}
+$("#pfFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) pickAvatar(f); };
+$("#pfName").addEventListener("input", () => { if (!pfBlob && (pfRemoved || !avatarPath())) drawPfAvatar(); });
+$("#pfName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#pfSave").click(); } });
+const pfAv = $("#pfAvatar");
+pfAv.addEventListener("dragover", e => { e.preventDefault(); pfAv.classList.add("drag"); });
+pfAv.addEventListener("dragleave", () => pfAv.classList.remove("drag"));
+pfAv.addEventListener("drop", e => {
+  e.preventDefault(); pfAv.classList.remove("drag");
+  pickAvatar([...e.dataTransfer.files].find(f => f.type.startsWith("image/")));
+});
+$("#pfSave").onclick = async () => {
+  const name = $("#pfName").value.trim().slice(0, 60);
+  const btn = $("#pfSave"), old = avatarPath();
+  let path = old, uploaded = null;
+  setBusy(btn, true);
+  try {
+    if (pfBlob) {
+      path = `${user.id}/avatar-${uuid()}.${EXT[pfBlob.type] || "img"}`;
+      check(await sb.storage.from(BUCKET).upload(path, pfBlob, { contentType: pfBlob.type, cacheControl: "31536000" }));
+      uploaded = path;
+      urls[path] = pfPreview;
+    } else if (pfRemoved) path = "";
+    const data = check(await sb.auth.updateUser({ data: { full_name: name, avatar_path: path || null } }));
+    if (data && data.user) user = data.user;
+    if (old && old !== path) sb.storage.from(BUCKET).remove([old]).catch(() => {});
+    pfBlob = null; pfRemoved = false;
+    closeProfile();
+    updateSubline();
+    burst($("#accAvatar"), "#ff6fae");
+    toast("Profile updated");
+  } catch (err) {
+    if (uploaded) sb.storage.from(BUCKET).remove([uploaded]).catch(() => {});
+    toast("Couldn't save profile: " + (err.message || err), "err");
+  }
+  setBusy(btn, false);
+};
 
 function blobToDataUrl(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); }); }
 async function pathToDataUrl(path) {

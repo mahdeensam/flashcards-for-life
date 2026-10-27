@@ -642,21 +642,45 @@
   <div class="modal-card glass gb">
     <div class="grabber"></div>
     <button class="icon-btn modal-x" data-action="close-modal" aria-label="Close"><i data-ic="x"></i></button>
+    <div id="accMain">
     <div class="acc-head">
-      <div class="avatar avatar-lg" id="accAvatar">?</div>
+      <button class="avatar avatar-lg avatar-edit" id="accAvatar" data-action="edit-profile" title="Edit profile">?</button>
       <div style="min-width:0">
+        <div class="acc-name" id="accName"></div>
         <div class="acc-email" id="accEmail"></div>
         <div class="muted small" id="accSince"></div>
       </div>
     </div>
     <div class="acc-stats" id="accStats"></div>
     <div class="acc-list">
+      <button class="acc-item" data-action="edit-profile"><i data-ic="user"></i><span>Edit profile</span><em>Change your name and profile picture</em></button>
       <button class="acc-item show-mobile" data-action="toggle-theme"><span data-theme-icon></span><span>Switch theme</span></button>
       <button class="acc-item" data-action="export"><i data-ic="download"></i><span>Export backup</span><em>Download all cards and images as a file</em></button>
       <button class="acc-item" data-action="import"><i data-ic="upload"></i><span>Import backup</span><em>Also works with files from the offline version</em></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <button class="acc-item danger" data-action="wipe"><i data-ic="trash"></i><span>Erase all cards</span><em>Deletes every card, group and image</em></button>
       <button class="acc-item" data-action="sign-out"><i data-ic="logout"></i><span>Sign out</span></button>
+    </div>
+    </div>
+
+    <div id="accProfile" hidden>
+      <button class="link pf-back" data-action="profile-back"><i data-ic="left"></i> Account</button>
+      <h3 class="pf-title">Edit profile</h3>
+      <div class="pf-photo">
+        <button class="avatar avatar-xl" id="pfAvatar" data-action="pf-pick" title="Change photo">?</button>
+        <div class="pf-photo-actions">
+          <button class="btn btn-ghost btn-sm" data-action="pf-pick"><i data-ic="image"></i> Change photo</button>
+          <button class="btn btn-ghost btn-sm" data-action="pf-remove" id="pfRemove"><i data-ic="trash"></i> Remove</button>
+          <span class="muted small">JPG, PNG or WebP. Cropped to a square.</span>
+          <input type="file" id="pfFile" accept="image/*" hidden>
+        </div>
+      </div>
+      <label class="fld pf-fld"><span>Name</span><input type="text" id="pfName" maxlength="60" placeholder="Your name" autocomplete="name"></label>
+      <label class="fld pf-fld"><span>Email</span><input type="text" id="pfEmail" disabled></label>
+      <div class="pf-actions">
+        <button class="btn btn-ghost" data-action="profile-back">Cancel</button>
+        <button class="btn btn-primary" id="pfSave"><span class="btn-label">Save profile</span><span class="spinner"></span></button>
+      </div>
     </div>
   </div>
 </div>
