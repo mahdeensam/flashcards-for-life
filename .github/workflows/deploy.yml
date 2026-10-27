@@ -1,0 +1,29 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 7dd2f4c7e70adf760efd843cdc5a9d6a
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cloudflare not connected yet
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "Add the CLOUDFLARE_API_TOKEN repository secret to turn on automatic deploys."
+
+      - name: Collect website files
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          mkdir site
+          cp -r index.html privacy.html terms.html css js offline site/
+
+      - name: Deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx -y wrangler@4 pages deploy site --project-name flashcards-for-life --branch main --commit-hash "${{ github.sha }}"

@@ -1,5 +1,7 @@
 # Flashcards for Life
 
+Live: https://flashcards-for-life.pages.dev
+
 Make flashcards for anything (words, questions, formulas, pictures), organize them into concept groups, track what you know, and review them with spaced repetition and email reminders.
 
 ## Features
@@ -39,4 +41,4 @@ Then open http://localhost:8000.
 
 ## Setup and deployment
 
-See [SETUP.md](SETUP.md).
+See [SETUP.md](SETUP.md). Every push to `main` deploys to Cloudflare Pages through `.github/workflows/deploy.yml` (needs the `CLOUDFLARE_API_TOKEN` repository secret).
