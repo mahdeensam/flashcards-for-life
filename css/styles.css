@@ -1113,15 +1113,19 @@ body[data-screen=landing] .scroll-progress{display:block}
 .rot-w.enter{position:absolute;left:0;top:0;transform:translateY(100%);opacity:0;filter:blur(4px)}
 .rot-w.leave{transform:translateY(-100%);opacity:0;filter:blur(4px)}
 
-/* ---------- used by students at ---------- */
-.trusted{text-align:center;max-width:900px;margin:0 auto;padding:10px 24px 34px}
-.trusted-label{margin:0 0 14px;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
-.trusted-row{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap}
-.uni{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(1.35rem,3vw,1.9rem);letter-spacing:.01em;color:var(--text);opacity:.82;
-  transition:opacity .3s,transform .3s var(--spring)}
-.uni:hover{opacity:1;transform:translateY(-2px)}
-.uni-sep{width:6px;height:6px;border-radius:50%;background:var(--grad);box-shadow:0 0 12px rgba(180,108,255,.8)}
-@media (max-width:760px){ .trusted{padding:0 16px 26px} .trusted-row{gap:16px} }
+/* ---------- used by students at (hero) ---------- */
+.used-by{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:26px}
+.ub-label{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+.ub-badges{display:flex;gap:10px;flex-wrap:wrap}
+.ub-badge{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:12px;background:#fff;
+  box-shadow:0 10px 26px -14px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.06);transition:transform .3s var(--spring),box-shadow .3s}
+.ub-badge:hover{transform:translateY(-2px);box-shadow:0 16px 30px -14px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.06)}
+.ub-badge.harvard{color:#A51C30;font-family:"Garamond","EB Garamond","Adobe Garamond Pro",Georgia,"Times New Roman",serif;font-weight:700;font-size:1.12rem;letter-spacing:.015em}
+.ub-badge.mit{color:#A31F34;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;font-size:1.18rem;letter-spacing:.06em}
+.sponsor-chip{margin-top:16px}
+@media (max-width:980px){ .used-by{justify-content:center} }
+@media (max-width:760px){ .used-by{flex-direction:column;gap:10px;margin-top:22px} }
+
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
