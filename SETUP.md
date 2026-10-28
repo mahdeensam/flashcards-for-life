@@ -8,6 +8,7 @@ css/styles.css      the design
 js/app.js           the app logic
 js/config.js        your Supabase keys go here
 supabase/schema.sql database setup script
+supabase/schools.sql Schools feature (institutions, class decks, points, dashboard)
 supabase/functions/review-reminders/index.ts   sends the review reminder emails
 supabase/reminders_cron.sql                    runs the reminder check every hour
 offline/index.html  the old offline version (open it to export cards you made before)
@@ -128,6 +129,12 @@ Everything in the Review tab works without this. This part only adds the reminde
 Open the **Review** tab, switch on **Email reminders**, choose the time, click **Save settings**, then **Send test email**.
 
 Each user gets at most one email a day, at the hour they picked in their own time zone, and only on days when they have cards due.
+
+## 9. Schools (institutions)
+
+Run `supabase/schools.sql` in the SQL Editor once, after `schema.sql` (already done for your project). It adds institutions, class decks, points, leaderboards and the staff dashboard, with all permissions and point rules enforced by the database.
+
+If you set up email reminders (section 8), paste the latest `supabase/functions/review-reminders/index.ts` into the function again and click **Deploy**. It also sends class reminders that follow each institution's rules (reminder time, quiet weekends, weekly maximum).
 
 ## Free plan limits (check supabase.com/pricing for current numbers)
 

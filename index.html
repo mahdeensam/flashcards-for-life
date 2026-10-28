@@ -351,10 +351,12 @@
         <button class="nav-btn active" data-view="flash"><span class="ni"><i data-ic="cards"></i></span><span class="l-long">Flashcards</span><span class="l-short">Study</span></button>
         <button class="nav-btn" data-view="review"><span class="ni"><i data-ic="calendar"></i><span class="nav-badge" id="dueBadge" hidden>0</span></span><span class="l-long">Review</span><span class="l-short">Review</span></button>
         <button class="nav-btn" data-view="list"><span class="ni"><i data-ic="list"></i></span><span class="l-long">Card List</span><span class="l-short">Cards</span></button>
-        <button class="nav-btn" data-view="concepts"><span class="ni"><i data-ic="grid"></i></span><span class="l-long">Concept Groups</span><span class="l-short">Groups</span></button>
+        <button class="nav-btn" data-view="concepts"><span class="ni"><i data-ic="grid"></i></span><span class="l-long">Groups</span><span class="l-short">Groups</span></button>
+        <button class="nav-btn" data-view="schools"><span class="ni"><i data-ic="school"></i><span class="nav-badge" id="schoolBadge" hidden>0</span></span><span class="l-long">Schools</span><span class="l-short">Schools</span></button>
         <button class="nav-btn add" data-view="add"><span class="ni"><i data-ic="plus"></i></span><span class="l-long" id="navAddLong">Add Card</span><span class="l-short" id="navAddShort">Add</span></button>
       </nav>
       <div class="bar-right">
+        <button class="icon-btn bell-btn" id="bellBtn" title="Notifications" aria-label="Notifications"><i data-ic="bell"></i><span class="bell-dot" id="bellDot" hidden></span></button>
         <button class="icon-btn hide-mobile" data-action="toggle-theme" data-theme-icon title="Toggle theme"></button>
         <button class="avatar" id="avatarBtn" data-action="open-account" title="Account">?</button>
       </div>
@@ -565,6 +567,11 @@
   </section>
 
   <!-- ADD / EDIT -->
+  <!-- SCHOOLS (separate from personal flashcards) -->
+  <section id="schools" class="view">
+    <div id="schRoot"></div>
+  </section>
+
   <section id="add" class="view">
     <div class="form-card glass gb">
       <div class="form-title" id="formTitle">Add a new card</div>
@@ -688,11 +695,16 @@
 <div class="scrim" id="scrim"></div>
 <div class="popover" id="popover"></div>
 <div class="toast" id="toast"></div>
+<div class="notif-panel glass" id="notifPanel" hidden>
+  <div class="np-head"><b>Notifications</b><button class="link" id="npMarkRead">Mark all read</button></div>
+  <div id="npList"></div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/research.js"></script>
+<script src="js/schools.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="js/scene3d.js"></script>
 <script src="js/fx.js"></script>

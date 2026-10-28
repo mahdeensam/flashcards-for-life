@@ -49,14 +49,15 @@ function localNow(tz: string) {
       timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23",
     }).formatToParts(new Date()).map((p) => [p.type, p.value]),
   );
-  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) };
+  const weekday = new Date(new Date().toLocaleString("en-US", { timeZone: zone })).getDay();
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour), weekday };
 }
 
 const esc = (s: string) =>
   String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-function emailHtml(count: number, fronts: string[]) {
-  const link = SITE_URL ? `${SITE_URL}/?view=review` : "";
+function emailHtml(count: number, fronts: string[], opts: { title?: string; view?: string; kicker?: string } = {}) {
+  const link = SITE_URL ? `${SITE_URL}/?view=${opts.view || "review"}` : "";
   const items = fronts.map((f) =>
     `<tr><td style="padding:10px 14px;border-bottom:1px solid #eceef5;font-size:15px;color:#151826">${esc(f)}</td></tr>`
   ).join("");
@@ -65,8 +66,8 @@ function emailHtml(count: number, fronts: string[]) {
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px"><tr><td align="center">
     <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e3e6f0">
       <tr><td style="background:linear-gradient(135deg,#7c6cff,#b46cff,#ff6fae);padding:28px 28px 24px;color:#ffffff">
-        <div style="font-size:13px;font-weight:700;opacity:.9;letter-spacing:.04em;text-transform:uppercase">Flashcards for Life</div>
-        <div style="font-size:26px;font-weight:800;margin-top:6px">${count} card${count === 1 ? "" : "s"} ready for review</div>
+        <div style="font-size:13px;font-weight:700;opacity:.9;letter-spacing:.04em;text-transform:uppercase">${esc(opts.kicker || "Flashcards for Life")}</div>
+        <div style="font-size:26px;font-weight:800;margin-top:6px">${esc(opts.title || `${count} card${count === 1 ? "" : "s"} ready for review`)}</div>
       </td></tr>
       <tr><td style="padding:24px 28px">
         <p style="margin:0 0 16px;color:#5e6679;font-size:15px">A few minutes now keeps them in your memory for good.</p>
@@ -133,7 +134,52 @@ Deno.serve(async (req) => {
         errors.push(`${s.user_id}: ${(e as Error).message}`);
       }
     }
-    return json({ checked: rows?.length ?? 0, sent, errors });
+    // institution class reminders, following each institution's own rules
+    let classSent = 0;
+    const { data: insts } = await db.from("institutions")
+      .select("id, name, timezone, reminder_hour, quiet_weekends, max_reminders_week, daily_goal")
+      .eq("reminders_on", true).gt("max_reminders_week", 0);
+    for (const inst of insts ?? []) {
+      const { date, hour, weekday } = localNow(inst.timezone);
+      if (hour !== inst.reminder_hour) continue;
+      if (inst.quiet_weekends && (weekday === 0 || weekday === 6)) continue;
+      const weekStart = new Date(new Date(date + "T00:00:00Z").getTime() - 6 * 864e5).toISOString().slice(0, 10);
+      const { count: totalCards } = await db.from("inst_cards").select("id", { count: "exact", head: true }).eq("institution_id", inst.id);
+      const { data: members } = await db.from("institution_members").select("user_id").eq("institution_id", inst.id);
+      for (const m of members ?? []) {
+        try {
+          const { data: logs } = await db.from("inst_reminder_log").select("sent_on")
+            .eq("institution_id", inst.id).eq("user_id", m.user_id).gte("sent_on", weekStart);
+          if ((logs ?? []).some((l) => l.sent_on === date) || (logs ?? []).length >= inst.max_reminders_week) continue;
+          const nowIso = new Date().toISOString();
+          const [{ count: due }, { count: started }] = await Promise.all([
+            db.from("inst_progress").select("card_id", { count: "exact", head: true }).eq("institution_id", inst.id).eq("user_id", m.user_id).eq("done", false).lte("due_at", nowIso),
+            db.from("inst_progress").select("card_id", { count: "exact", head: true }).eq("institution_id", inst.id).eq("user_id", m.user_id),
+          ]);
+          const fresh = Math.max(0, (totalCards ?? 0) - (started ?? 0));
+          const n = (due ?? 0) + Math.min(fresh, inst.daily_goal);
+          if (!n) continue;
+          const { data: u } = await db.auth.admin.getUserById(m.user_id);
+          if (!u?.user?.email) continue;
+          const html = emailHtml(n, [
+            `${due ?? 0} card${due === 1 ? "" : "s"} due for review`,
+            `${Math.min(fresh, inst.daily_goal)} new card${fresh === 1 ? "" : "s"} to learn`,
+            `Daily goal: ${inst.daily_goal} cards for a +25 point bonus`,
+          ], { title: `${n} class card${n === 1 ? "" : "s"} waiting for you`, view: "schools", kicker: inst.name });
+          const res = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ from: FROM_EMAIL, to: [u.user.email], subject: `${inst.name}: ${n} class card${n === 1 ? "" : "s"} to review today`, html }),
+          });
+          if (!res.ok) throw new Error(`Resend: ${res.status} ${await res.text()}`);
+          await db.from("inst_reminder_log").insert({ institution_id: inst.id, user_id: m.user_id, sent_on: date });
+          classSent++;
+        } catch (e) {
+          errors.push(`${inst.id}/${m.user_id}: ${(e as Error).message}`);
+        }
+      }
+    }
+    return json({ checked: rows?.length ?? 0, sent, classSent, errors });
   }
 
   // 2) "Send test email" from the app, using the user's own login token

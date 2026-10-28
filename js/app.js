@@ -66,6 +66,14 @@ const I = {
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  school: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5"/><path d="M22 9v6"/>',
+  flame: '<path d="M12 22c4 0 7-2.8 7-7 0-3.6-2.3-6.1-4-8-.3 2-1.5 3.4-3 4 .3-3.3-1.4-6.4-4-9 0 4-4 6.5-4 11.5C4 18.7 7.6 22 12 22z"/>',
+  crown: '<path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5z"/>',
+  copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  megaphone: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'
@@ -489,12 +497,16 @@ async function startSession(u) {
   if (!editingId) resetForm();
   updateSubline();
   buildDeck();
-  if (startView === "review" || currentView() === "review") {
+  if (startView === "schools") {
+    history.replaceState(null, "", location.pathname);
+    showView("schools");
+  } else if (startView === "review" || currentView() === "review") {
     if (startView) history.replaceState(null, "", location.pathname);
     showView("review");
   } else if (currentView() !== "flash") showView(currentView());
   const due = dueCards().length;
   if (due && currentView() !== "review") toast(`${plural(due, "card")} ready for review`);
+  document.dispatchEvent(new CustomEvent("ffl:session", { detail: user }));
 }
 function endSession() {
   user = null; cards = []; groups = []; urls = {}; deck = []; loaded = false;
@@ -503,6 +515,7 @@ function endSession() {
   updateDueBadge();
   $("#authPass").value = ""; $("#authPass2").value = "";
   showScreen("landing");
+  document.dispatchEvent(new CustomEvent("ffl:session", { detail: null }));
 }
 
 if (sb) {
@@ -621,6 +634,7 @@ function showView(v) {
   if (v === "review") { fillSettingsForm(); renderReview(); }
   moveNavInd();
   window.scrollTo(0, 0);
+  document.dispatchEvent(new CustomEvent("ffl:view", { detail: v }));
 }
 function moveNavInd() {
   const a = $(".nav-btn.active"), ind = $("#navInd");
@@ -1832,6 +1846,13 @@ async function wipeAll() {
 /* ================================================================
    Boot
    ================================================================ */
+// Shared helpers for the separate Schools module (js/schools.js)
+window.FFL = {
+  sb, $, $$, ic, esc, toast, burst, setBusy, check, uuid, plural, shortDays, whenPhrase, addDaysIso, startOfDay,
+  daysUntil, fmtDate, parseSteps, PRESETS, TZ, reduceMotion, isMobile, hydrateIcons, showView, currentView,
+  user: () => user, profileName, personalDue: () => (loaded ? dueCards().length : 0)
+};
+
 hydrateIcons();
 applyTheme();
 setType("word");
