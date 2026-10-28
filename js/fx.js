@@ -52,6 +52,43 @@ if (finePointer && !reduceMotion) {
   });
 }
 
+/* rotating word in the logo: Flashcards for Life / Students / Finance / Harvard / MIT / Schools */
+const ROT_WORDS = ["Life", "Students", "Finance", "Harvard", "MIT", "Schools"];
+const rots = [...document.querySelectorAll(".rot")];
+if (rots.length && !reduceMotion) {
+  const measure = (el, word) => {
+    const probe = document.createElement("span");
+    probe.className = "rot-w";
+    probe.style.cssText = "position:absolute;visibility:hidden;left:-9999px";
+    probe.textContent = word;
+    el.appendChild(probe);
+    const w = probe.getBoundingClientRect().width;
+    probe.remove();
+    return Math.ceil(w);
+  };
+  let i = 0;
+  const show = word => rots.forEach(el => {
+    if (!el.offsetParent) { el.querySelector(".rot-w:not(.leave)").textContent = word; el.style.width = ""; return; }
+    const cur = el.querySelector(".rot-w:not(.leave)");
+    el.style.width = el.getBoundingClientRect().width + "px";
+    const next = document.createElement("span");
+    next.className = "rot-w enter";
+    next.textContent = word;
+    el.appendChild(next);
+    void next.offsetWidth;
+    el.style.width = measure(el, word) + "px";
+    cur.classList.add("leave");
+    next.classList.remove("enter");
+    next.style.position = "absolute"; next.style.left = "0"; next.style.top = "0";
+    setTimeout(() => { cur.remove(); next.style.position = ""; next.style.left = ""; next.style.top = ""; }, 560);
+  });
+  setInterval(() => {
+    if (document.hidden) return;
+    i = (i + 1) % ROT_WORDS.length;
+    show(ROT_WORDS[i]);
+  }, 2600);
+}
+
 /* ripple on primary buttons */
 if (!reduceMotion) {
   document.addEventListener("pointerdown", e => {
