@@ -58,22 +58,26 @@ const rots = [...document.querySelectorAll(".rot")];
 if (rots.length && !reduceMotion) {
   const measure = (el, word) => {
     const probe = document.createElement("span");
-    probe.className = "rot-w";
+    fill(probe, word);
     probe.style.cssText = "position:absolute;visibility:hidden;left:-9999px";
-    probe.textContent = word;
     el.appendChild(probe);
     const w = probe.getBoundingClientRect().width;
     probe.remove();
     return Math.ceil(w);
   };
+  // Harvard in crimson, MIT with each letter in an MIT brand color
+  function fill(span, word, extra = "") {
+    span.className = "rot-w" + (word === "Harvard" ? " w-harvard" : word === "MIT" ? " w-mit" : "") + extra;
+    if (word === "MIT") span.innerHTML = '<span class="mit-m">M</span><span class="mit-i">I</span><span class="mit-t">T</span>';
+    else span.textContent = word;
+  }
   let i = 0;
   const show = word => rots.forEach(el => {
-    if (!el.offsetParent) { el.querySelector(".rot-w:not(.leave)").textContent = word; el.style.width = ""; return; }
+    if (!el.offsetParent) { fill(el.querySelector(".rot-w:not(.leave)"), word); el.style.width = ""; return; }
     const cur = el.querySelector(".rot-w:not(.leave)");
     el.style.width = el.getBoundingClientRect().width + "px";
     const next = document.createElement("span");
-    next.className = "rot-w enter";
-    next.textContent = word;
+    fill(next, word, " enter");
     el.appendChild(next);
     void next.offsetWidth;
     el.style.width = measure(el, word) + "px";

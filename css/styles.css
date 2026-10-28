@@ -1104,8 +1104,8 @@ body[data-screen=landing] .scroll-progress{display:block}
 
 
 /* ---------- rotating word in the logo ---------- */
-.title{white-space:nowrap}
-.rot{position:relative;display:inline-block;vertical-align:bottom;height:1.3em;line-height:1.3em;overflow:hidden;
+.title{white-space:nowrap;line-height:1.3}
+.rot{position:relative;display:inline-block;vertical-align:top;height:1.3em;line-height:1.3em;overflow:hidden;
   transition:width .55s var(--spring)}
 .rot-w{display:inline-block;white-space:nowrap;padding-right:1px;
   background:var(--grad-anim);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
@@ -1126,6 +1126,18 @@ body[data-screen=landing] .scroll-progress{display:block}
 @media (max-width:980px){ .used-by{justify-content:center} }
 @media (max-width:760px){ .used-by{flex-direction:column;gap:10px;margin-top:22px} }
 
+
+
+/* school-colored words in the rotating logo and badges */
+.rot-w.w-harvard,.rot-w.w-mit{background:none;animation:none}
+.rot-w.w-harvard{-webkit-text-fill-color:#C8102E;color:#C8102E;font-family:"Garamond","EB Garamond","Adobe Garamond Pro",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.01em}
+body.light .rot-w.w-harvard{-webkit-text-fill-color:#A51C30;color:#A51C30}
+.rot-w.w-mit{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;letter-spacing:.05em}
+.mit-m{-webkit-text-fill-color:#D0243F;color:#D0243F}
+.mit-i{-webkit-text-fill-color:#8A8B8C;color:#8A8B8C}
+.mit-t{-webkit-text-fill-color:#C2C0BF;color:#C2C0BF}
+body.light .mit-m,.ub-badge .mit-m{-webkit-text-fill-color:#A31F34;color:#A31F34}
+body.light .mit-t,.ub-badge .mit-t{-webkit-text-fill-color:#000;color:#000}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
