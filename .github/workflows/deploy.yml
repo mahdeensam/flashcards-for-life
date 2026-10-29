@@ -22,7 +22,7 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
           mkdir site
-          cp -r index.html privacy.html terms.html css js offline favicon.ico favicon.svg apple-touch-icon.png icon-192.png icon-512.png og-image.png site.webmanifest site/
+          cp -r index.html privacy.html terms.html css js consent offline favicon.ico favicon.svg apple-touch-icon.png icon-192.png icon-512.png og-image.png site.webmanifest site/
 
       - name: Deploy
         if: env.CLOUDFLARE_API_TOKEN != ''

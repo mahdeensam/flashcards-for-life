@@ -21,6 +21,9 @@ const me = () => S.user && S.user.id;
 const curM = () => S.list.find(m => m.inst.id === S.cur);
 const isStaff = () => { const m = curM(); return !!m && (m.role === "admin" || m.role === "teacher"); };
 const isAdmin = () => { const m = curM(); return !!m && m.role === "admin"; };
+// study course (research mode): js/study.js takes over Home, Dashboard, deck study and study settings
+const research = () => { const m = curM(); return !!(m && m.inst.research_mode); };
+const Study = () => window.FFLStudy;
 const initials = s => (String(s || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2) || "?").toUpperCase();
 const levelOf = pts => {
   let i = 0; while (i + 1 < LEVELS.length && pts >= LEVELS[i + 1][0]) i++;
@@ -53,16 +56,17 @@ async function loadList() {
 async function loadInst() {
   const id = S.cur, uid = me();
   const since = new Date(Date.now() - 3 * 864e5).toISOString();
+  const rm = research(), none = Promise.resolve({ data: [], count: 0, error: null });   // no points, progress or leaderboard in study courses
   const [decks, cards, prog, ann, board, members, recent, total, goals] = await Promise.all([
     sb.from("inst_decks").select("*").eq("institution_id", id).order("created_at"),
     sb.from("inst_cards").select("id,deck_id,front,back,notes,created_at").eq("institution_id", id).order("created_at"),
-    sb.from("inst_progress").select("*").eq("institution_id", id).eq("user_id", uid),
+    rm ? none : sb.from("inst_progress").select("*").eq("institution_id", id).eq("user_id", uid),
     sb.from("inst_announcements").select("*").eq("institution_id", id).order("created_at", { ascending: false }).limit(30),
-    sb.rpc("inst_leaderboard", { inst: id }),
+    rm ? none : sb.rpc("inst_leaderboard", { inst: id }),
     sb.from("institution_members").select("user_id,display_name,role,joined_at").eq("institution_id", id),
-    sb.from("inst_reviews").select("rating,points,created_at").eq("institution_id", id).eq("user_id", uid).gte("created_at", since),
-    sb.from("inst_reviews").select("id", { count: "exact", head: true }).eq("institution_id", id).eq("user_id", uid).neq("rating", "goal"),
-    sb.from("inst_reviews").select("id", { count: "exact", head: true }).eq("institution_id", id).eq("user_id", uid).eq("rating", "goal")
+    rm ? none : sb.from("inst_reviews").select("rating,points,created_at").eq("institution_id", id).eq("user_id", uid).gte("created_at", since),
+    rm ? none : sb.from("inst_reviews").select("id", { count: "exact", head: true }).eq("institution_id", id).eq("user_id", uid).neq("rating", "goal"),
+    rm ? none : sb.from("inst_reviews").select("id", { count: "exact", head: true }).eq("institution_id", id).eq("user_id", uid).eq("rating", "goal")
   ]);
   [decks, cards, prog, ann, board, members, recent].forEach(check);
   const t0 = startToday();
@@ -141,6 +145,7 @@ function badgesFor() {
    ================================================================ */
 function render() {
   const el = root(); if (!el) return;
+  if (Study() && Study().active()) return Study().renderSession();
   if (S.session) return renderSession();
   if (!S.user) { el.innerHTML = ""; return; }
   if (S.loading && !S.d && !S.list.length) {
@@ -234,12 +239,13 @@ const TABS = [["home", "Home", "sparkle"], ["decks", "Class decks", "cards"], ["
 function renderSpace() {
   const m = curM(), inst = m.inst;
   if (S.tab === "dash" && !isStaff()) S.tab = "home";
+  if (S.tab === "board" && research()) S.tab = "home";
   const unread = S.d ? S.d.ann.filter(a => new Date(a.created_at) > new Date(localStorage.getItem(`ffl_ann_${inst.id}`) || 0)).length : 0;
   root().innerHTML = `
   <div class="sch-banner" style="--ic:${esc(inst.color)}">
     <div class="sch-crest">${esc(initials(inst.name))}</div>
     <div class="sch-info">
-      <div class="sch-kind">${esc(KINDS[inst.kind] || "Organization")} · ${S.d ? S.d.members.length + (S.d.members.length === 1 ? " member" : " members") : "..."} · <span class="role-chip r-${m.role}">${m.role}</span></div>
+      <div class="sch-kind">${esc(KINDS[inst.kind] || "Organization")} · ${S.d ? S.d.members.length + (S.d.members.length === 1 ? " member" : " members") : "..."} · <span class="role-chip r-${m.role}">${m.role}</span>${inst.research_mode ? ` · <span class="role-chip">Study course</span>` : ""}</div>
       <h2>${esc(inst.name)}</h2>
       ${inst.motto ? `<p>${esc(inst.motto)}</p>` : ""}
     </div>
@@ -249,13 +255,15 @@ function renderSpace() {
     </div>
   </div>
   <div class="sch-tabs" role="tablist">
-    ${TABS.filter(t => t[3] !== "staff" || isStaff()).map(([k, label, i]) => `<button class="sch-tab ${S.tab === k ? "on" : ""}" data-sa="tab" data-t="${k}">${ic(i)}<span>${label}</span>${k === "news" && unread ? `<b class="tab-dot">${unread}</b>` : ""}</button>`).join("")}
+    ${TABS.filter(t => (t[3] !== "staff" || isStaff()) && !(inst.research_mode && t[0] === "board")).map(([k, label, i]) => `<button class="sch-tab ${S.tab === k ? "on" : ""}" data-sa="tab" data-t="${k}">${ic(i)}<span>${label}</span>${k === "news" && unread ? `<b class="tab-dot">${unread}</b>` : ""}</button>`).join("")}
   </div>
   <div id="schTab" class="sch-tab-body"></div>`;
   const pick = $("#schPick");
-  if (pick) pick.onchange = () => { S.cur = pick.value; S.tab = "home"; S.d = null; refresh(); };
+  if (pick) pick.onchange = () => { S.cur = pick.value; S.tab = "home"; S.d = null; if (Study()) Study().reset(); refresh(); };
   if (!S.d) { $("#schTab").innerHTML = `<div class="skeleton sk-item"></div><div class="skeleton sk-item"></div>`; return; }
-  ({ home: tabHome, decks: tabDecks, board: tabBoard, news: tabNews, dash: tabDash, settings: tabSettings }[S.tab] || tabHome)();
+  const tabs = research() && Study() ? { home: Study().home, decks: tabDecks, news: tabNews, dash: Study().staff, settings: tabSettings }
+    : { home: tabHome, decks: tabDecks, board: tabBoard, news: tabNews, dash: tabDash, settings: tabSettings };
+  (tabs[S.tab] || tabs.home)();
   F.hydrateIcons(root());
 }
 
@@ -343,9 +351,9 @@ function tabDecks() {
       <div class="dk-stripe"></div>
       <div class="dk-head"><h3>${esc(dk.title)}</h3>${dk.due_date ? `<span class="dk-due ${dueSoon !== null && dueSoon <= 2 ? "soon" : ""}">${ic("calendar")} ${dueSoon < 0 ? "Past due" : dueSoon === 0 ? "Due today" : "Due " + F.fmtDate(dk.due_date + "T00:00:00")}</span>` : ""}</div>
       ${dk.description ? `<p class="muted small">${esc(dk.description)}</p>` : ""}
-      <div class="dk-meta"><span>${s.total} cards</span><span>${s.started} started</span><span>${s.due} due</span></div>
-      <div class="pbar big"><span style="--w:${s.pct}%"></span></div>
-      <div class="dk-foot"><span class="muted small">${s.pct}% mastered</span>
+      ${research() ? `<div class="dk-meta"><span>${s.total} cards</span></div>` : `<div class="dk-meta"><span>${s.total} cards</span><span>${s.started} started</span><span>${s.due} due</span></div>
+      <div class="pbar big"><span style="--w:${s.pct}%"></span></div>`}
+      <div class="dk-foot"><span class="muted small">${research() ? "Study any time" : s.pct + "% mastered"}</span>
         <div class="dk-btns">
           ${staff ? `<button class="btn btn-ghost btn-sm" data-sa="edit-deck" data-id="${dk.id}">${ic("edit")} Cards</button>` : ""}
           <button class="btn btn-primary btn-sm" data-sa="study" data-deck="${dk.id}" ${s.total ? "" : "disabled"}>${ic("play")} Study</button>
@@ -568,16 +576,16 @@ function tabSettings() {
     <h3>${ic("bell")} Review and reminder rules</h3>
     <p class="muted small">These rules apply to class decks only. Personal flashcards keep their own settings.</p>
     <div class="rules-grid">
-      <label class="fld"><span>Review series (days)</span><input type="text" id="rlSteps" value="${esc(inst.default_steps.join(", "))}"></label>
-      <label class="fld"><span>Daily goal (cards)</span><input type="number" id="rlGoal" min="1" max="500" value="${inst.daily_goal}"></label>
+      <label class="fld"><span>Review series (days)${inst.research_mode ? " · Fixed by the study" : ""}</span><input type="text" id="rlSteps" value="${esc(inst.default_steps.join(", "))}" ${inst.research_mode ? "disabled" : ""}></label>
+      <label class="fld"><span>Daily goal (cards)${inst.research_mode ? " · Off in study courses" : ""}</span><input type="number" id="rlGoal" min="1" max="500" value="${inst.daily_goal}" ${inst.research_mode ? "disabled" : ""}></label>
       <label class="fld"><span>Reminder time</span><select id="rlHour">${hours}</select></label>
       <label class="fld"><span>Max reminders per week: <b id="rlMaxV">${inst.max_reminders_week}</b></span><input type="range" id="rlMax" min="0" max="7" value="${inst.max_reminders_week}"></label>
     </div>
-    <div class="presets">${F.PRESETS.map(p => `<button type="button" class="preset" data-steps="${p.steps.join(", ")}">${p.name}<em>${p.steps.join(", ")}</em></button>`).join("")}</div>
+    <div class="presets" ${inst.research_mode ? "hidden" : ""}>${F.PRESETS.map(p => `<button type="button" class="preset" data-steps="${p.steps.join(", ")}">${p.name}<em>${p.steps.join(", ")}</em></button>`).join("")}</div>
     <div class="rules-toggles">
       <label class="toggle-row"><div><b>Email reminders</b><em>Send one email on days members have class cards due</em></div><span class="switch"><input type="checkbox" id="rlOn" ${inst.reminders_on ? "checked" : ""}><span></span></span></label>
       <label class="toggle-row"><div><b>Quiet weekends</b><em>No reminders on Saturday and Sunday</em></div><span class="switch"><input type="checkbox" id="rlQuiet" ${inst.quiet_weekends ? "checked" : ""}><span></span></span></label>
-      <label class="toggle-row"><div><b>Leaderboard visible to students</b><em>Teachers and admins always see it</em></div><span class="switch"><input type="checkbox" id="rlBoard" ${inst.leaderboard_on ? "checked" : ""}><span></span></span></label>
+      <label class="toggle-row"><div><b>Leaderboard visible to students</b><em>${inst.research_mode ? "Off in study courses (fixed by the study)" : "Teachers and admins always see it"}</em></div><span class="switch"><input type="checkbox" id="rlBoard" ${inst.leaderboard_on ? "checked" : ""} ${inst.research_mode ? "disabled" : ""}><span></span></span></label>
     </div>
     <h3 style="margin-top:18px">${ic("school")} Branding</h3>
     <div class="rules-grid">
@@ -598,8 +606,8 @@ function tabSettings() {
   </div>` : `<div class="glass rules-ro">
     <h3>${ic("bell")} Your institution's rules</h3>
     <div class="ro-grid">
-      <div><b>${inst.default_steps.join(" · ")}</b><span>Review series (days)</span></div>
-      <div><b>${inst.daily_goal}</b><span>Daily goal</span></div>
+      <div><b>${inst.research_mode ? "Fixed by the study" : inst.default_steps.join(" · ")}</b><span>Review series</span></div>
+      <div><b>${inst.research_mode ? "Off" : inst.daily_goal}</b><span>Daily goal</span></div>
       <div><b>${inst.reminders_on ? new Date(2000, 0, 1, inst.reminder_hour).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Off"}</b><span>Reminder emails</span></div>
       <div><b>${inst.quiet_weekends ? "Yes" : "No"}</b><span>Quiet weekends</span></div>
     </div>
@@ -612,6 +620,7 @@ function tabSettings() {
       ${admin ? `<button class="btn btn-danger btn-sm" data-sa="delete-inst">${ic("trash")} Delete institution</button>` : ""}
     </div>
   </div>`;
+  if (research() && Study()) Study().settingsSection();
   if (!admin) return;
   $("#rlMax").oninput = e => { $("#rlMaxV").textContent = e.target.value; };
   $$("#rulesForm .preset").forEach(b => b.onclick = () => { $("#rlSteps").value = b.dataset.steps; });
@@ -624,7 +633,7 @@ function tabSettings() {
   });
   $("#rulesForm").onsubmit = async e => {
     e.preventDefault();
-    const steps = F.parseSteps($("#rlSteps").value);
+    const steps = inst.research_mode ? inst.default_steps : F.parseSteps($("#rlSteps").value);
     if (!steps) return toast("Enter the series as whole days, like 1, 3, 7, 30", "err");
     const patch = {
       default_steps: steps, daily_goal: Math.max(1, Math.min(500, parseInt($("#rlGoal").value, 10) || 20)),
@@ -633,6 +642,7 @@ function tabSettings() {
       name: $("#brName").value.trim() || inst.name, motto: $("#brMotto").value.trim(), kind: $("#brKind").value,
       color: ($("#brColors .on") || {}).dataset.c || inst.color, timezone: F.TZ
     };
+    if (inst.research_mode) { delete patch.default_steps; delete patch.daily_goal; delete patch.leaderboard_on; delete patch.timezone; }
     const btn = e.target.querySelector("button[type=submit]"); setBusy(btn, true);
     try {
       const row = check(await sb.from("institutions").update(patch).eq("id", S.cur).select().single());
@@ -753,12 +763,13 @@ async function updateNotifications() {
   try {
     await Promise.all(S.list.map(async m => {
       const seen = localStorage.getItem(`ffl_ann_${m.inst.id}`) || new Date(Date.now() - 14 * 864e5).toISOString();
+      const rm = m.inst.research_mode && Study();
       const [dueR, annR] = await Promise.all([
-        sb.from("inst_progress").select("card_id", { count: "exact", head: true }).eq("institution_id", m.inst.id).eq("user_id", me()).eq("done", false).lte("due_at", new Date().toISOString()),
+        rm ? Study().dueCount(m.inst.id).then(count => ({ count })) : sb.from("inst_progress").select("card_id", { count: "exact", head: true }).eq("institution_id", m.inst.id).eq("user_id", me()).eq("done", false).lte("due_at", new Date().toISOString()),
         sb.from("inst_announcements").select("id,title,created_at").eq("institution_id", m.inst.id).gt("created_at", seen).order("created_at", { ascending: false }).limit(5)
       ]);
       const n = dueR.count || 0; classDue += n;
-      if (n) items.push({ k: "class", ic: "school", t: `${n} class card${n === 1 ? "" : "s"} due in ${m.inst.name}`, s: `Daily goal: ${m.inst.daily_goal}`, go: () => openInst(m.inst.id, "home") });
+      if (n) items.push({ k: "class", ic: "school", t: `${n} class card${n === 1 ? "" : "s"} due in ${m.inst.name}`, s: rm ? "Today's review" : `Daily goal: ${m.inst.daily_goal}`, go: () => openInst(m.inst.id, "home") });
       (annR.data || []).forEach(a => items.push({ k: "ann", unread: true, ic: "megaphone", t: a.title, s: `${m.inst.name} · ${ago(a.created_at)}`, go: () => openInst(m.inst.id, "news") }));
     }));
   } catch (e) { /* schools tables may not exist yet */ }
@@ -789,9 +800,12 @@ $("#npMarkRead").onclick = () => {
 };
 async function openInst(id, tab) {
   S.cur = id; S.tab = tab; S.session = null; S.d = null;
+  if (Study()) Study().reset();
   F.showView("schools");
 }
 setInterval(() => { if (S.user && !document.hidden) updateNotifications(); }, 5 * 60 * 1000);
+
+window.FFL_SCH = { curM, root, render, d: () => S.d || {}, setTab: t => { S.tab = t; render(); } };
 
 /* ================================================================
    Events
@@ -800,7 +814,7 @@ root() && root().addEventListener("click", async e => {
   const b = e.target.closest("[data-sa]"); if (!b) return;
   const a = b.dataset.sa;
   if (a === "tab") { S.tab = b.dataset.t; S.editDeck = null; if (S.tab === "new" || !S.d) return render(); renderSpace(); return; }
-  if (a === "study") return startSession(b.dataset.deck || null);
+  if (a === "study") return research() && Study() ? Study().startFree(b.dataset.deck) : startSession(b.dataset.deck || null);
   if (a === "study-more") return startSession(null, 10);
   if (a === "reveal") return reveal();
   if (a === "rate") return rate(b.dataset.r, b);
@@ -888,11 +902,12 @@ document.addEventListener("keydown", e => {
 });
 
 document.addEventListener("ffl:view", e => {
-  if (e.detail === "schools") { if (!S.session) refresh(!S.d); }
+  if (e.detail === "schools") { if (!S.session && !(Study() && Study().active())) refresh(!S.d); }
   else closeNotif();
 });
 document.addEventListener("ffl:session", e => {
   S.user = e.detail; S.list = []; S.cur = null; S.d = null; S.session = null; S.tab = "home";
+  if (Study()) Study().reset();
   if (!S.user) { notes = []; const dot = $("#bellDot"); if (dot) dot.hidden = true; return; }
   const join = new URLSearchParams(location.search).get("join");
   loadList().then(() => {

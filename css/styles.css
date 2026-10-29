@@ -1423,3 +1423,31 @@ body.light .pts-pill{color:#b06a00}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .reveal{opacity:1;transform:none}
 }
+
+/* ================================================================
+   STUDY COURSES (research mode, js/study.js)
+   ================================================================ */
+.study-banner{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:18px;margin-bottom:14px}
+.study-banner b{display:block}
+.consent-box{padding:22px;border-radius:22px;margin-bottom:14px}
+.consent-sheet{max-height:52vh;overflow:auto;padding:16px 18px;margin:10px 0;border-radius:14px;background:var(--panel2);border:1px solid var(--border2);line-height:1.55}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}
+.chk input{margin-top:4px;flex:none}
+.consent-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 8px}
+.consent-btn{justify-content:center;font-weight:750;padding:14px}
+.test-box{padding:24px;border-radius:22px;max-width:760px;margin:0 auto}
+.test-q{font-size:1.35rem;font-weight:700;margin:18px 0;white-space:pre-wrap;word-break:break-word}
+.test-input{width:100%;font-size:1.1rem;padding:14px}
+input[type=datetime-local]{background:var(--panel2);color:var(--text);border:1px solid var(--border2);border-radius:12px;padding:10px 12px;font:inherit}
+.test-timer{font-variant-numeric:tabular-nums;font-size:1.2rem}
+.test-timer.low{color:#ff6b6b}
+.test-review .tr-row{padding:12px 0;border-bottom:1px solid var(--border)}
+.test-review .label{display:inline-block;min-width:96px;color:var(--muted);font-size:.82rem}
+.study-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.study-table th,.study-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
+.unit-row,.score-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.unit-row span,.score-row .muted{display:block}
+.test-form{margin-top:10px}
+.leave-study{margin-top:10px}
+.leave-study summary{cursor:pointer;font-weight:700}
+@media (max-width:640px){ .consent-btns{grid-template-columns:1fr} }
