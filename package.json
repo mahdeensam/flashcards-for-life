@@ -1,0 +1,12 @@
+{
+  "name": "flashcards-for-life-tests",
+  "private": true,
+  "description": "Test tooling only. Not part of the deployed site (deploy.yml copies listed files only).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.13"
+  }
+}
