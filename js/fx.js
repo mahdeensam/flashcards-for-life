@@ -52,8 +52,8 @@ if (finePointer && !reduceMotion) {
   });
 }
 
-/* rotating word in the logo: Flashcards for Life / Students / Finance / Harvard / MIT / Schools */
-const ROT_WORDS = ["Life", "Students", "Finance", "Harvard", "MIT", "Schools"];
+/* rotating word in the logo: Flashcards for Life / Students / Finance / Exams / Languages / Schools */
+const ROT_WORDS = ["Life", "Students", "Finance", "Exams", "Languages", "Schools"];
 const rots = [...document.querySelectorAll(".rot")];
 if (rots.length && !reduceMotion) {
   const measure = (el, word) => {
@@ -65,11 +65,10 @@ if (rots.length && !reduceMotion) {
     probe.remove();
     return Math.ceil(w);
   };
-  // Harvard in crimson, MIT with each letter in an MIT brand color
+  // every word uses the site's own gradient (no third-party names or brand colours)
   function fill(span, word, extra = "") {
-    span.className = "rot-w" + (word === "Harvard" ? " w-harvard" : word === "MIT" ? " w-mit" : "") + extra;
-    if (word === "MIT") span.innerHTML = '<span class="mit-m">M</span><span class="mit-i">I</span><span class="mit-t">T</span>';
-    else span.textContent = word;
+    span.className = "rot-w" + extra;
+    span.textContent = word;
   }
   let i = 0;
   const show = word => rots.forEach(el => {
