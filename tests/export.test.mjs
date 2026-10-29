@@ -7,7 +7,7 @@ import { makeDb } from "./helpers/db.mjs";
 import { toCsv, EXPORT_V1_COLUMNS, EXPORT_EXT_V1_COLUMNS } from "../tools/export.mjs";
 
 // The analysis code's example file (simulation repo). Falls back to the protocol §13 header if absent.
-const EXAMPLE = "/Users/sameerkhan/Desktop/Greencard Projects/Project_05_Partners_and_Beta/03_Simulation/data/SIMULATED_example_export.csv";
+const EXAMPLE = "/Users/sameerkhan/Desktop/Greencard Projects/_working_files/Project_05_Partners_and_Beta/03_Simulation/data/SIMULATED_example_export.csv";
 const PROTOCOL_HEADER = "site_id,student_pid,item_id,unit,condition,scheduled_reviews,completed_reviews,delayed_test_correct,delayed_test_date,last_exposure_date,site_type";
 
 let db, site, unit, S = {}, D = {}, rows, ext;

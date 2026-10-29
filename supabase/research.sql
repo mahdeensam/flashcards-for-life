@@ -1158,8 +1158,10 @@ returns table (site_id text, student_pid text, item_id uuid, unit text, conditio
                -- extended columns (export_ext_v1 only)
                anchor_date date, free_study_views int, primary_eligible boolean, baseline_active_days_14 int)
 language sql stable security definer set search_path = public, research, pg_temp as $$
-  with a as (
-    select a.*, m.withdrawn_at, s.site_code, s.site_type, s.offsets, s.test_min_gap_days, u.unit_code
+  with tz as (
+    select coalesce(i.timezone, 'UTC') as tz from research.sites s join public.institutions i on i.id = s.institution_id where s.id = p_site),
+  a as (
+    select a.student_pid, a.card_id, a.deck_id, a.condition, m.withdrawn_at, s.site_code, s.site_type, s.offsets, s.test_min_gap_days, u.unit_code
       from research.assignments a
       join research.members m on m.student_pid = a.student_pid and m.consent_state in ('consented', 'withdrawn_keep')
                               and m.consented_at is not null and m.consented_at <= a.assigned_at
@@ -1169,7 +1171,7 @@ language sql stable security definer set search_path = public, research, pg_temp
   t as (   -- one test per unit: platform response (submitted, research session) or course-quiz import
     select a.student_pid, a.card_id,
            coalesce(r.final_correct, q.correct) as correct,
-           coalesce(case when r.final_correct is not null then research.local_date(p_site, ts.submitted_at) end, q.quiz_date) as tdate
+           coalesce(case when r.final_correct is not null then (ts.submitted_at at time zone (select tz from tz))::date end, q.quiz_date) as tdate
       from a
       left join research.tests te on te.deck_id = a.deck_id
       left join research.test_sessions ts on ts.test_id = te.id and ts.student_pid = a.student_pid
@@ -1178,34 +1180,49 @@ language sql stable security definer set search_path = public, research, pg_temp
                                           and ts.student_pid is not null
       left join research.quiz_imports q on q.test_id = te.id and q.student_pid = a.student_pid and q.card_id = a.card_id),
   ev as (
-    select e.student_pid, e.card_id, research.local_date(p_site, e.server_ts) as d, e.event_type
+    select e.student_pid, e.card_id, (e.server_ts at time zone (select tz from tz))::date as d, e.event_type
       from research.events e
-     where e.site_id = p_site and e.event_type in ('learn_view', 'scheduled_review', 'free_study'))
+     where e.site_id = p_site and e.event_type in ('learn_view', 'scheduled_review', 'free_study')),
+  evx as (   -- per (student, item): last exposure and free-study views before the test date
+    select ev.student_pid, ev.card_id, max(ev.d) as last_d, count(*) filter (where ev.event_type = 'free_study')::int as free_n
+      from ev join t on t.student_pid = ev.student_pid and t.card_id = ev.card_id
+     where t.tdate is null or ev.d < t.tdate
+     group by 1, 2),
+  sc as (    -- per (student, item): scheduled and completed reviews before the test date
+    select x.student_pid, x.card_id,
+           count(*) filter (where t.tdate is null or x.due_on < t.tdate)::int as n_sched,
+           count(*) filter (where x.completed_at is not null
+                              and (a.withdrawn_at is null or x.completed_at <= a.withdrawn_at)
+                              and (t.tdate is null or (x.due_on < t.tdate and (x.completed_at at time zone (select tz from tz))::date < t.tdate)))::int as n_comp
+      from research.schedule x
+      join a on a.student_pid = x.student_pid and a.card_id = x.card_id and a.condition = 'spaced'
+      join t on t.student_pid = x.student_pid and t.card_id = x.card_id
+     group by 1, 2),
+  base as (  -- baseline engagement: active days in the first 14 days from the student's first Learn view
+    select f.student_pid, count(distinct ev.d)::int as n
+      from (select l.student_pid, (min(l.first_view_at) at time zone (select tz from tz))::date as d0
+              from research.learn_log l where l.student_pid in (select student_pid from a) group by 1) f
+      join ev on ev.student_pid = f.student_pid and ev.d >= f.d0 and ev.d < f.d0 + 14
+     group by 1)
   select a.site_code, a.student_pid, a.card_id, a.unit_code, a.condition,
-         case when a.condition = 'spaced' then
-           (select count(*) from research.schedule sc where sc.student_pid = a.student_pid and sc.card_id = a.card_id
-              and (t.tdate is null or sc.due_on < t.tdate))::int else 0 end,
-         case when a.condition = 'spaced' then
-           (select count(*) from research.schedule sc where sc.student_pid = a.student_pid and sc.card_id = a.card_id
-              and sc.completed_at is not null
-              and (a.withdrawn_at is null or sc.completed_at <= a.withdrawn_at)
-              and (t.tdate is null or (sc.due_on < t.tdate and research.local_date(p_site, sc.completed_at) < t.tdate)))::int else 0 end,
+         case when a.condition = 'spaced' then coalesce(sc.n_sched, 0) else 0 end,
+         case when a.condition = 'spaced' then coalesce(sc.n_comp, 0) else 0 end,
          t.correct,
          t.tdate,
-         (select max(ev.d) from ev where ev.student_pid = a.student_pid and ev.card_id = a.card_id
-             and (t.tdate is null or ev.d < t.tdate)),
+         evx.last_d,
          a.site_type,
-         research.local_date(p_site, ll.first_view_at),
-         (select count(*) from ev where ev.student_pid = a.student_pid and ev.card_id = a.card_id and ev.event_type = 'free_study'
-             and (t.tdate is null or ev.d < t.tdate))::int,
+         (ll.first_view_at at time zone (select tz from tz))::date,
+         coalesce(evx.free_n, 0),
          -- test >= 14 days after the last scheduled exposure (Spaced) / matched reference date (Standard):
          -- both are anchor + offsets[4]
          case when t.tdate is null or ll.first_view_at is null then null
-              else t.tdate >= research.local_date(p_site, ll.first_view_at) + a.offsets[4] + a.test_min_gap_days end,
-         (select count(distinct ev.d) from ev where ev.student_pid = a.student_pid
-             and ev.d < (select research.local_date(p_site, min(l2.first_view_at)) + 14 from research.learn_log l2 where l2.student_pid = a.student_pid))::int
+              else t.tdate >= (ll.first_view_at at time zone (select tz from tz))::date + a.offsets[4] + a.test_min_gap_days end,
+         coalesce(base.n, 0)
     from a
-    left join t on t.student_pid = a.student_pid and t.card_id = a.card_id
+    join t on t.student_pid = a.student_pid and t.card_id = a.card_id
+    left join sc on sc.student_pid = a.student_pid and sc.card_id = a.card_id
+    left join evx on evx.student_pid = a.student_pid and evx.card_id = a.card_id
+    left join base on base.student_pid = a.student_pid
     left join research.learn_log ll on ll.student_pid = a.student_pid and ll.card_id = a.card_id
    order by a.student_pid, a.unit_code, a.card_id;
 $$;

@@ -2,12 +2,12 @@
 // FFL-Beta-1 research export (spec §7). Run by the PI on their own machine, never in the browser.
 //
 //   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... \
-//     node tools/export.mjs --site A [--ext] [--assignments] [--out ./exports]
+//     node tools/export.mjs --site A [--no-ext] [--assignments] [--out ./exports]
 //
 // The service-role key is read from the environment only. Never commit it, never put it in js/.
 // Writes:
 //   YYYY-MM-DD_FFL-Beta-1_site<A>_export_v1.csv        (NULL -> NA; columns exactly as protocol §13)
-//   YYYY-MM-DD_FFL-Beta-1_site<A>_export_ext_v1.csv    (--ext: + anchor_date, free_study_views, primary_eligible, baseline_active_days_14)
+//   YYYY-MM-DD_FFL-Beta-1_site<A>_export_ext_v1.csv    (default; --no-ext skips it: + anchor_date, free_study_views, primary_eligible, baseline_active_days_14)
 //   YYYY-MM-DD_FFL-Beta-1_site<A>_assignments.csv / _units.csv   (--assignments: inputs for verify_randomization.mjs)
 //   <file>.sha256 next to each file (SHA-256 manifest).
 // Every call writes a row to research.audit (done inside the database functions).
@@ -55,7 +55,7 @@ async function main() {
   const opt = (f, d) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : d; };
   const site = opt("--site"), outDir = opt("--out", ".");
   const url = (process.env.SUPABASE_URL || "").replace(/\/$/, ""), key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  if (!site || !/^[A-Z]{1,3}$/.test(site)) { console.error("usage: node tools/export.mjs --site <A> [--ext] [--assignments] [--out dir]"); process.exit(2); }
+  if (!site || !/^[A-Z]{1,3}$/.test(site)) { console.error("usage: node tools/export.mjs --site <A> [--no-ext] [--assignments] [--out dir]"); process.exit(2); }
   if (!url || !key) { console.error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the environment (never in a file in this repo)."); process.exit(2); }
   mkdirSync(outDir, { recursive: true });
   const day = new Date().toISOString().slice(0, 10);
@@ -66,7 +66,7 @@ async function main() {
     console.log(`wrote ${p} (${text.split("\n").length - 2} rows) sha256 ${sha256(text)}`);
   };
   write(`${day}_FFL-Beta-1_site${site}_export_v1.csv`, toCsv(await rpcAll(url, key, "research_export_v1", { p_site_code: site }), EXPORT_V1_COLUMNS));
-  if (flag("--ext"))
+  if (!flag("--no-ext"))
     write(`${day}_FFL-Beta-1_site${site}_export_ext_v1.csv`, toCsv(await rpcAll(url, key, "research_export_ext_v1", { p_site_code: site }), EXPORT_EXT_V1_COLUMNS));
   if (flag("--assignments")) {
     write(`${day}_FFL-Beta-1_site${site}_assignments.csv`, toCsv(await rpcAll(url, key, "research_assignments_dump", { p_site_code: site }),
