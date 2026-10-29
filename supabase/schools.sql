@@ -21,8 +21,12 @@ create table if not exists public.institutions (
   reminder_hour      integer not null default 17 check (reminder_hour between 0 and 23),
   quiet_weekends     boolean not null default false,
   max_reminders_week integer not null default 5 check (max_reminders_week between 0 and 7),
-  leaderboard_on     boolean not null default true
+  leaderboard_on     boolean not null default false
 );
+-- research mode (FFL-Beta-1). Only the study admin (service role) can change it; see the guard trigger below.
+alter table public.institutions add column if not exists research_mode boolean not null default false;
+-- leaderboards are opt-in for new institutions (compliance item C3)
+alter table public.institutions alter column leaderboard_on set default false;
 
 create table if not exists public.institution_members (
   institution_id uuid not null references public.institutions (id) on delete cascade,
@@ -114,6 +118,10 @@ create or replace function public.is_inst_staff(inst uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce(public.inst_role(inst) in ('admin', 'teacher'), false)
 $$;
+create or replace function public.is_research_inst(inst uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select research_mode from public.institutions where id = inst), false)
+$$;
 create or replace function public.inst_today(inst uuid) returns date
 language sql stable security definer set search_path = public as $$
   select (now() at time zone coalesce((select timezone from public.institutions where id = inst), 'UTC'))::date
@@ -142,7 +150,13 @@ create policy "inst: members read"  on public.institutions for select to authent
 create policy "inst: admins update" on public.institutions for update to authenticated using (public.inst_role(id) = 'admin') with check (public.inst_role(id) = 'admin');
 create policy "inst: admins delete" on public.institutions for delete to authenticated using (public.inst_role(id) = 'admin');
 
-create policy "members: read"         on public.institution_members for select to authenticated using (public.is_inst_member(institution_id));
+-- in research-mode institutions a student sees only themselves and the course staff
+create policy "members: read"         on public.institution_members for select to authenticated using (
+  public.is_inst_member(institution_id) and (
+    not public.is_research_inst(institution_id)
+    or user_id = (select auth.uid())
+    or public.is_inst_staff(institution_id)
+    or role in ('admin', 'teacher')));
 create policy "members: admin update" on public.institution_members for update to authenticated using (public.inst_role(institution_id) = 'admin') with check (public.inst_role(institution_id) = 'admin');
 create policy "members: leave or remove" on public.institution_members for delete to authenticated using (user_id = (select auth.uid()) or public.inst_role(institution_id) = 'admin');
 
@@ -157,11 +171,12 @@ create policy "cards: staff update" on public.inst_cards for update to authentic
 create policy "cards: staff delete" on public.inst_cards for delete to authenticated using (public.is_inst_staff(institution_id));
 
 create policy "progress: read own or staff" on public.inst_progress for select to authenticated using (user_id = (select auth.uid()) or public.is_inst_staff(institution_id));
-create policy "progress: insert own" on public.inst_progress for insert to authenticated with check (user_id = (select auth.uid()) and public.is_inst_member(institution_id));
-create policy "progress: update own" on public.inst_progress for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+-- research-mode institutions: progress and reviews go through the study RPCs (supabase/research.sql), never the client
+create policy "progress: insert own" on public.inst_progress for insert to authenticated with check (user_id = (select auth.uid()) and public.is_inst_member(institution_id) and not public.is_research_inst(institution_id));
+create policy "progress: update own" on public.inst_progress for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()) and not public.is_research_inst(institution_id));
 
 create policy "reviews: read own or staff" on public.inst_reviews for select to authenticated using (user_id = (select auth.uid()) or public.is_inst_staff(institution_id));
-create policy "reviews: insert own" on public.inst_reviews for insert to authenticated with check (user_id = (select auth.uid()) and public.is_inst_member(institution_id));
+create policy "reviews: insert own" on public.inst_reviews for insert to authenticated with check (user_id = (select auth.uid()) and public.is_inst_member(institution_id) and not public.is_research_inst(institution_id));
 
 create policy "announcements: read"         on public.inst_announcements for select to authenticated using (public.is_inst_member(institution_id));
 create policy "announcements: staff insert" on public.inst_announcements for insert to authenticated with check (public.is_inst_staff(institution_id));
@@ -195,6 +210,28 @@ drop trigger if exists inst_progress_set_inst on public.inst_progress;
 create trigger inst_progress_set_inst before insert or update of card_id on public.inst_progress
   for each row execute function public.inst_progress_set_inst();
 
+-- research mode: leaderboard always off, fixed 1/3/7/14 series, and only the study admin can switch the mode
+create or replace function public.inst_research_guard() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    if new.research_mode and current_user not in ('postgres', 'service_role', 'supabase_admin') then
+      raise exception 'Only the study admin can turn on research mode';
+    end if;
+  elsif new.research_mode is distinct from old.research_mode
+        and current_user not in ('postgres', 'service_role', 'supabase_admin') then
+    raise exception 'Only the study admin can change research mode';
+  end if;
+  if new.research_mode then
+    new.leaderboard_on := false;
+    new.default_steps := '{1,3,7,14}';
+  end if;
+  return new;
+end $$;
+drop trigger if exists institutions_research_guard on public.institutions;
+create trigger institutions_research_guard before insert or update on public.institutions
+  for each row execute function public.inst_research_guard();
+
 -- points are decided by the server, never by the browser
 create or replace function public.inst_reviews_score() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -202,6 +239,9 @@ declare
   goal int; today date; tz text; done_today int; prog record;
 begin
   new.created_at := now();
+  if public.is_research_inst(new.institution_id) then
+    raise exception 'Points are off in study courses';
+  end if;
   select daily_goal, timezone into goal, tz from public.institutions where id = new.institution_id;
   today := (now() at time zone coalesce(tz, 'UTC'))::date;
 
@@ -302,6 +342,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare tz text; today date; show_all boolean;
 begin
   if not public.is_inst_member(inst) then raise exception 'Not a member'; end if;
+  if public.is_research_inst(inst) then raise exception 'Leaderboard is off for study courses'; end if;
   select coalesce(i.timezone, 'UTC'), i.leaderboard_on or public.is_inst_staff(inst) into tz, show_all from public.institutions i where i.id = inst;
   today := (now() at time zone tz)::date;
   return query
@@ -334,6 +375,8 @@ returns json language plpgsql stable security definer set search_path = public a
 declare tz text; today date; result json;
 begin
   if not public.is_inst_staff(inst) then raise exception 'Only teachers and admins can view the dashboard'; end if;
+  -- research mode: no per-student rows; use study_dashboard (course-level, small cells suppressed)
+  if public.is_research_inst(inst) then raise exception 'Use the study dashboard for study courses'; end if;
   select coalesce(timezone, 'UTC') into tz from public.institutions where id = inst;
   today := (now() at time zone tz)::date;
   select json_build_object(
