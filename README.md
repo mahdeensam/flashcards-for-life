@@ -39,6 +39,14 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
+## Tests
+
+```
+npm ci && npm test
+```
+
+Runs offline against an in-process Postgres (PGlite) loaded with the `supabase/*.sql` migrations. Research mode (study courses): see `docs/research-mode-STATUS.md` and `docs/DEPLOY-CHECKLIST.md`.
+
 ## Setup and deployment
 
 See [SETUP.md](SETUP.md). Every push to `main` deploys to Cloudflare Pages through `.github/workflows/deploy.yml` (needs the `CLOUDFLARE_API_TOKEN` repository secret).
