@@ -951,21 +951,6 @@ a.link{text-decoration:none}
 .refs ol{font-size:.82rem;color:var(--muted);padding-left:20px;margin:14px 0 8px}
 .refs li{margin-bottom:6px}
 
-.sponsor{max-width:980px;margin:30px auto 10px;padding:0 24px;scroll-margin-top:30px}
-.sponsor-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:26px;padding:28px 32px;border-radius:28px;box-shadow:var(--shadow-sm)}
-.sponsor-card::after{content:"";position:absolute;inset:-60%;background:linear-gradient(115deg,transparent 45%,rgba(255,255,255,.07) 50%,transparent 55%);
-                     animation:sheen 6s ease-in-out infinite;pointer-events:none}
-.sponsor-mark{flex:none;width:92px;height:92px;border-radius:24px;display:grid;place-items:center;
-              background:linear-gradient(135deg,#1d2a5c,#3b2a7a 55%,#c08a2e);box-shadow:0 14px 30px -12px rgba(60,40,140,.8),inset 0 1px 0 rgba(255,255,255,.2)}
-.sponsor-mark span{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.45rem;letter-spacing:.06em;color:#fff6e0}
-.sponsor-text h3{margin:6px 0 6px;font-size:clamp(1.2rem,2.4vw,1.55rem)}
-.sponsor-text p{margin:0}
-.sponsor-chip{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:6px 14px 6px 6px;border-radius:30px;font-size:.82rem;color:var(--muted);
-              text-decoration:none;background:var(--glass);border:1px solid var(--border2);transition:border-color .2s,transform .2s var(--spring)}
-.sponsor-chip:hover{border-color:var(--accent);transform:translateY(-2px)}
-.sponsor-chip b{color:var(--text)}
-.sc-mark{display:grid;place-items:center;height:26px;padding:0 9px;border-radius:14px;font-family:Georgia,serif;font-weight:700;font-size:.72rem;letter-spacing:.06em;
-         color:#fff6e0;background:linear-gradient(135deg,#1d2a5c,#3b2a7a 55%,#c08a2e)}
 
 @media (max-width:980px){
   .rs-card{grid-template-columns:1fr;gap:20px}
@@ -988,9 +973,6 @@ a.link{text-decoration:none}
   .sl-stop em{font-size:.8rem}
   .sl-gap-m{display:inline;color:var(--accent2);font-weight:800}
   .sl-gaps{display:none}
-  .sponsor{padding:0 14px}
-  .sponsor-card{flex-direction:column;text-align:center;padding:26px 20px}
-  .sponsor-chip{font-size:.74rem;text-align:left}
   .dl-row{grid-template-columns:1fr auto 62px;gap:8px;padding:7px 8px}
   .dl-pips i{width:16px}
   .dl-lvl{font-size:.66rem}
@@ -1114,20 +1096,9 @@ body[data-screen=landing] .scroll-progress{display:block}
 .rot-w.enter{position:absolute;left:0;top:0;transform:translateY(100%);opacity:0;filter:blur(4px)}
 .rot-w.leave{transform:translateY(-100%);opacity:0;filter:blur(4px)}
 
-.sponsor-chip{margin-top:22px}
 
 
 
-/* school-colored words in the rotating logo and badges */
-.rot-w.w-harvard,.rot-w.w-mit{background:none;animation:none}
-.rot-w.w-harvard{-webkit-text-fill-color:#C8102E;color:#C8102E;font-family:"Garamond","EB Garamond","Adobe Garamond Pro",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.01em}
-body.light .rot-w.w-harvard{-webkit-text-fill-color:#A51C30;color:#A51C30}
-.rot-w.w-mit{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;letter-spacing:.05em}
-.mit-m{-webkit-text-fill-color:#D0243F;color:#D0243F}
-.mit-i{-webkit-text-fill-color:#8A8B8C;color:#8A8B8C}
-.mit-t{-webkit-text-fill-color:#C2C0BF;color:#C2C0BF}
-body.light .mit-m{-webkit-text-fill-color:#A31F34;color:#A31F34}
-body.light .mit-t{-webkit-text-fill-color:#000;color:#000}
 
 
 /* ================================================================

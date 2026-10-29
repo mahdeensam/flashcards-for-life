@@ -9,7 +9,7 @@ const { sb, $, $$, ic, esc, toast, burst, setBusy, check } = F;
 const POINTS = { again: 2, hard: 5, good: 10, easy: 12, goal: 25 };
 const LEVELS = [[0, "Novice"], [100, "Learner"], [300, "Scholar"], [700, "Achiever"], [1500, "Expert"], [3000, "Master"], [6000, "Sage"], [10000, "Legend"]];
 const KINDS = { school: "School", university: "University", company: "Company", club: "Club", other: "Organization" };
-const COLORS = ["#7c6cff", "#A51C30", "#1f7fe0", "#1f9e57", "#d6428a", "#e8930c", "#0ea5a4", "#475569"];
+const COLORS = ["#7c6cff", "#c2410c", "#1f7fe0", "#1f9e57", "#d6428a", "#e8930c", "#0ea5a4", "#475569"];
 const RATINGS = [["again", "Again"], ["hard", "Hard"], ["good", "Good"], ["easy", "Easy"]];
 
 const S = {
